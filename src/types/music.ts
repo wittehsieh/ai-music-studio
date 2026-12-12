@@ -1,0 +1,176 @@
+export type AudioDemoKind = 'instrument' | 'melody' | 'metronome';
+
+export interface MelodyNote {
+  /** MIDI note number (e.g. 60 = C4, 69 = A4) */
+  midi: number;
+  /** Duration in seconds */
+  dur: number;
+}
+
+export type StructureTemplateType =
+  | 'pop_vocal'
+  | 'electronic_drop'
+  | 'cinematic_build'
+  | 'chill_loop'
+  | 'jazz_acoustic'
+  | 'rock_anthem';
+
+export interface GenreItem {
+  id: string;
+  group: string;
+  nameZh: string;
+  nameEn: string;
+  desc: string;
+  promptTag: string;
+  defaultBpm: number;
+  recommendedInstIds: string[];
+  keywords: string[];
+  /** Clean electronic synth phrase illustrating the genre's melodic contour */
+  melodyPhrase: MelodyNote[];
+  autoStructure: StructureTemplateType;
+}
+
+export interface MoodItem {
+  id: string;
+  group: string;
+  conflictGroup?: 'bright_euphoric' | 'dark_ominous' | 'calm_peaceful' | 'aggressive_intense';
+  nameZh: string;
+  nameEn: string;
+  desc: string;
+  promptTag: string;
+  keywords: string[];
+  /** Clean electronic synth phrase illustrating the mood's scale & emotional feel */
+  melodyPhrase: MelodyNote[];
+}
+
+export type ArticulationStyle =
+  | 'chord'
+  | 'arpeggio'
+  | 'legato'
+  | 'staccato'
+  | 'pluck'
+  | 'strum'
+  | 'bassline'
+  | 'drum_hit';
+
+export interface TimbreFxConfig {
+  /** Optional General MIDI program override (e.g. pizzicato_strings, muted_trumpet) */
+  overrideGm?: string;
+  /** Lowpass filter cutoff Hz (lower = warmer/muted felt) */
+  filterFreq?: number;
+  /** Highpass filter cutoff Hz (e.g. vintage radio/thin) */
+  highpassFreq?: number;
+  /** Soft tube/fuzz saturation amount (0 = clean, 0.25 = warm drive, 0.65 = heavy fuzz) */
+  drive?: number;
+  /** Space reverb wet mix (0 = dry close-mic, 0.25 = room, 0.6 = huge hall/shoegaze) */
+  reverb?: number;
+  /** Subtle stereo detune chorus */
+  chorus?: boolean;
+  /** Lo-fi tape pitch wobble */
+  wobble?: boolean;
+  /** Phrase articulation when previewing this timbre */
+  articulation?: ArticulationStyle;
+}
+
+export interface TimbreSticker {
+  id: string;
+  labelZh: string;
+  desc: string;
+  /** Complete English phrase describing this instrument + timbre */
+  promptPhrase: string;
+  fx: TimbreFxConfig;
+}
+
+export type InstrumentRole = 'lead' | 'harmony' | 'bass' | 'drums';
+
+export interface InstrumentItem {
+  id: string;
+  family: string;
+  role: InstrumentRole;
+  nameZh: string;
+  nameEn: string;
+  desc: string;
+  /** General MIDI Soundfont name for smplr (or custom drum kit tag) */
+  gmProgram: string;
+  /** Preview register center MIDI note (e.g. 60 for piano/lead, 40 for bass) */
+  baseMidi: number;
+  keywords: string[];
+  timbres: TimbreSticker[];
+}
+
+export interface VocalOption {
+  id: string;
+  category: 'voice_type' | 'timbre' | 'delivery';
+  nameZh: string;
+  nameEn: string;
+  desc: string;
+  promptTag: string;
+}
+
+export interface MetronomeClick {
+  /** Beat offset from 0 (in quarter-note beats) */
+  offset: number;
+  /** Accent strength (high = bar downbeat, mid = beat pulse, low = subdivision/offbeat) */
+  accent: 'high' | 'mid' | 'low';
+}
+
+export interface GrooveItem {
+  id: string;
+  nameZh: string;
+  nameEn: string;
+  desc: string;
+  promptTag: string;
+  defaultBpm: number;
+  clicks: MetronomeClick[];
+}
+
+export interface MusicalKeyItem {
+  id: string;
+  nameZh: string;
+  nameEn: string;
+  desc: string;
+  promptTag: string;
+  melodyPhrase: MelodyNote[];
+}
+
+export interface SpaceAndSfxItem {
+  id: string;
+  kind: 'production' | 'ambience';
+  nameZh: string;
+  nameEn: string;
+  desc: string;
+  promptTag: string;
+}
+
+export interface SelectedInstrument {
+  instrumentId: string;
+  timbreId: string;
+}
+
+export type SectionEnergy = 'quiet' | 'medium' | 'building' | 'explosive';
+
+export interface SongSection {
+  uid: string;
+  tag: string;
+  labelZh: string;
+  energy: SectionEnergy;
+  /** Optional instrument IDs spotlighted specifically in this section (e.g. Sax Solo) */
+  instrumentIds: string[];
+  /** Optional custom note or vocal cue (e.g. whispered, a cappella, drop) */
+  customCue?: string;
+}
+
+export interface RecipeState {
+  genreIds: string[];
+  moodIds: string[];
+  instruments: SelectedInstrument[];
+  isInstrumental: boolean;
+  vocalIds: string[];
+  bpm: number;
+  grooveId: string | null;
+  keyId: string | null;
+  spaceIds: string[];
+  customStructureEnabled: boolean;
+  sections: SongSection[];
+  outputFormat: 'suno' | 'lyria';
+}
