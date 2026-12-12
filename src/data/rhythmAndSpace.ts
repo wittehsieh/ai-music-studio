@@ -139,56 +139,111 @@ export const MUSICAL_KEYS: MusicalKeyItem[] = [
     id: 'major_bright',
     nameZh: '明亮開闊大調',
     nameEn: 'Bright Major Key (G / C Major)',
-    desc: '陽光、希望、正面開朗的解決感（電子音演示大調上行）',
+    desc: '陽光、希望、正面開朗的大三和弦與上行旋律',
     promptTag: 'in G Major, bright uplifting tonality',
-    melodyPhrase: [
-      { midi: 60, dur: 0.18 }, { midi: 62, dur: 0.18 }, { midi: 64, dur: 0.18 },
-      { midi: 67, dur: 0.22 }, { midi: 72, dur: 0.36 },
-    ],
+    miniScore: {
+      bpm: 104,
+      leadTone: 'warm_lead',
+      reverb: 0.3,
+      chords: [
+        { midis: [60, 64, 67], beat: 0, dur: 1.9, articulation: 'pad' },
+        { midis: [53, 57, 60], beat: 2, dur: 1.4, articulation: 'pad' },
+        { midis: [55, 59, 62], beat: 3.5, dur: 1.2, articulation: 'comp' },
+        { midis: [60, 64, 67], beat: 4.8, dur: 1.8, articulation: 'pad' },
+      ],
+      lead: [
+        { midi: 72, beat: 0, dur: 0.65 }, { midi: 74, beat: 0.65, dur: 0.65 }, { midi: 76, beat: 1.3, dur: 0.7 },
+        { midi: 77, beat: 2.0, dur: 1.4 }, { midi: 79, beat: 3.5, dur: 1.2 },
+        { midi: 84, beat: 4.8, dur: 1.8 },
+      ],
+    },
   },
   {
     id: 'minor_emotional',
     nameZh: '深情宿命小調',
     nameEn: 'Emotional Minor Key (D / A Minor)',
-    desc: '憂鬱、故事感、冷酷或催淚戲劇張力（電子音演示小調旋律）',
+    desc: '憂鬱、故事感或戲劇張力的小三和弦與嘆息旋律',
     promptTag: 'in D Minor, melancholic dramatic tonality',
-    melodyPhrase: [
-      { midi: 62, dur: 0.2 }, { midi: 65, dur: 0.2 }, { midi: 69, dur: 0.22 },
-      { midi: 67, dur: 0.2 }, { midi: 62, dur: 0.38 },
-    ],
+    miniScore: {
+      bpm: 86,
+      leadTone: 'warm_lead',
+      reverb: 0.38,
+      chords: [
+        { midis: [50, 53, 57], beat: 0, dur: 1.9, articulation: 'pad' },
+        { midis: [53, 58, 62], beat: 2, dur: 1.9, articulation: 'pad' },
+        { midis: [52, 57, 61], beat: 4, dur: 1.2, articulation: 'pad' },
+        { midis: [50, 53, 57], beat: 5.3, dur: 1.8, articulation: 'pad' },
+      ],
+      lead: [
+        { midi: 74, beat: 0, dur: 0.9 }, { midi: 77, beat: 0.9, dur: 1.1 },
+        { midi: 76, beat: 2.0, dur: 1.0 }, { midi: 74, beat: 3.0, dur: 1.0 },
+        { midi: 73, beat: 4.0, dur: 1.2 }, { midi: 74, beat: 5.3, dur: 1.8, vibrato: true },
+      ],
+    },
   },
   {
     id: 'jazz_9th_dorian',
     nameZh: '都會微醺爵士七九和弦',
     nameEn: 'Lush Jazz 7th & 9th Voicings',
-    desc: '不單純快樂也不單純悲傷的大人味高級感（City Pop / Lo-Fi 必加）',
+    desc: '不單純快樂也不單純悲傷的大人味高級色彩（City Pop / Lo-Fi 必加）',
     promptTag: 'lush extended jazz 7th and 9th chord progressions',
-    melodyPhrase: [
-      { midi: 62, dur: 0.18 }, { midi: 65, dur: 0.18 }, { midi: 69, dur: 0.18 },
-      { midi: 72, dur: 0.18 }, { midi: 76, dur: 0.36 },
-    ],
+    miniScore: {
+      bpm: 92,
+      leadTone: 'bell_glass',
+      reverb: 0.35,
+      chords: [
+        { midis: [53, 57, 60, 64], beat: 0, dur: 1.9, articulation: 'comp' },   // Dm9
+        { midis: [53, 56, 59, 64], beat: 2, dur: 1.9, articulation: 'comp' },   // G13
+        { midis: [52, 55, 59, 62], beat: 4, dur: 2.2, articulation: 'pad' },    // Cmaj9
+      ],
+      lead: [
+        { midi: 76, beat: 0, dur: 0.9 }, { midi: 74, beat: 1.0, dur: 0.9 },
+        { midi: 76, beat: 2.0, dur: 0.9 }, { midi: 72, beat: 3.0, dur: 0.9 },
+        { midi: 74, beat: 4.0, dur: 2.2 },
+      ],
+    },
   },
   {
     id: 'pentatonic_east',
     nameZh: '東方古韻五聲音階',
     nameEn: 'Eastern Pentatonic Scale',
-    desc: '宮商角徵羽無半音衝突，天然帶有國風山水與民謠純樸美感',
+    desc: '宮商角徵羽無半音尖銳衝突，天然帶有國風山水與民謠純樸美感',
     promptTag: 'in expressive Eastern pentatonic scale',
-    melodyPhrase: [
-      { midi: 60, dur: 0.18 }, { midi: 62, dur: 0.18 }, { midi: 64, dur: 0.18 },
-      { midi: 67, dur: 0.2 }, { midi: 69, dur: 0.36 },
-    ],
+    miniScore: {
+      bpm: 88,
+      leadTone: 'soft_flute_synth',
+      reverb: 0.45,
+      chords: [
+        { midis: [48, 55, 62], beat: 0, dur: 2.8, articulation: 'pad' },
+        { midis: [45, 52, 60], beat: 3, dur: 2.8, articulation: 'pad' },
+      ],
+      lead: [
+        { midi: 72, beat: 0, dur: 0.7 }, { midi: 74, beat: 0.7, dur: 0.7 }, { midi: 76, beat: 1.4, dur: 0.7 },
+        { midi: 79, beat: 2.1, dur: 0.9 }, { midi: 81, beat: 3.0, dur: 1.0, glideTo: 79 },
+        { midi: 76, beat: 4.0, dur: 1.8, vibrato: true },
+      ],
+    },
   },
   {
     id: 'lydian_dream',
     nameZh: '奇幻太空漂浮 Lydian',
     nameEn: 'Dreamy Lydian Mode',
-    desc: '升高第四音帶來像飛起來一樣的科幻奇幻光澤（電影配樂秘密武器）',
+    desc: '升高第四音（#4）帶來像失重飛起來一樣的科幻奇幻光澤',
     promptTag: 'in dreamy celestial Lydian mode',
-    melodyPhrase: [
-      { midi: 60, dur: 0.2 }, { midi: 64, dur: 0.2 }, { midi: 66, dur: 0.24 },
-      { midi: 67, dur: 0.2 }, { midi: 72, dur: 0.38 },
-    ],
+    miniScore: {
+      bpm: 74,
+      leadTone: 'bell_glass',
+      reverb: 0.65,
+      chords: [
+        { midis: [60, 64, 67], beat: 0, dur: 2.4, articulation: 'swell' },
+        { midis: [60, 62, 66, 69], beat: 2.4, dur: 2.8, articulation: 'swell' },
+      ],
+      lead: [
+        { midi: 72, beat: 0.2, dur: 0.8 }, { midi: 76, beat: 1.0, dur: 0.8 },
+        { midi: 78, beat: 1.8, dur: 1.4 }, // #4 F#5!
+        { midi: 79, beat: 3.2, dur: 2.0 },
+      ],
+    },
   },
 ];
 

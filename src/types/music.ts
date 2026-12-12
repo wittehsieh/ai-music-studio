@@ -1,10 +1,59 @@
 export type AudioDemoKind = 'instrument' | 'melody' | 'metronome';
 
-export interface MelodyNote {
-  /** MIDI note number (e.g. 60 = C4, 69 = A4) */
+export interface ScoreLeadNote {
+  /** MIDI note (60 = C4) */
   midi: number;
-  /** Duration in seconds */
+  /** Start time in beats */
+  beat: number;
+  /** Duration in beats */
   dur: number;
+  /** Optional pitch bend target MIDI note (for blues bends / R&B slides / eastern ornaments) */
+  glideTo?: number;
+  /** Optional expressive vibrato */
+  vibrato?: boolean;
+}
+
+export interface ScoreChordEvent {
+  /** Chord voicing MIDI notes */
+  midis: number[];
+  /** Start time in beats */
+  beat: number;
+  /** Duration in beats */
+  dur: number;
+  /** Articulation of harmonic backing */
+  articulation?: 'pad' | 'comp' | 'staccato' | 'swell';
+}
+
+export interface ScoreBassNote {
+  midi: number;
+  beat: number;
+  dur: number;
+  style?: 'warm' | 'punch' | 'sub' | 'gritty';
+}
+
+export type ElectronicLeadTone =
+  | 'warm_lead'
+  | 'bright_synth'
+  | 'bell_glass'
+  | 'square_8bit'
+  | 'soft_flute_synth'
+  | 'dark_tension';
+
+export interface MiniScore {
+  /** Tempo of the demonstration snippet */
+  bpm: number;
+  /** Electronic lead tone character */
+  leadTone?: ElectronicLeadTone;
+  /** Spatial reverb amount (0.05 dry -> 0.75 huge ethereal/lonely space) */
+  reverb?: number;
+  /** Subtle tape/psychedelic pitch drift */
+  wobble?: boolean;
+  /** Foreground melodic line */
+  lead: ScoreLeadNote[];
+  /** Supporting harmony chords that establish emotional & stylistic meaning */
+  chords?: ScoreChordEvent[];
+  /** Supporting rhythmic bass pulse that establishes genre groove */
+  bass?: ScoreBassNote[];
 }
 
 export type StructureTemplateType =
@@ -25,8 +74,8 @@ export interface GenreItem {
   defaultBpm: number;
   recommendedInstIds: string[];
   keywords: string[];
-  /** Clean electronic synth phrase illustrating the genre's melodic contour */
-  melodyPhrase: MelodyNote[];
+  /** Multi-layered electronic musical miniature (Lead Melody + Chords + Bass Groove) */
+  miniScore: MiniScore;
   autoStructure: StructureTemplateType;
 }
 
@@ -39,8 +88,8 @@ export interface MoodItem {
   desc: string;
   promptTag: string;
   keywords: string[];
-  /** Clean electronic synth phrase illustrating the mood's scale & emotional feel */
-  melodyPhrase: MelodyNote[];
+  /** Multi-layered electronic emotional vignette (Harmony + Space + Melodic Contour) */
+  miniScore: MiniScore;
 }
 
 export type ArticulationStyle =
@@ -130,7 +179,7 @@ export interface MusicalKeyItem {
   nameEn: string;
   desc: string;
   promptTag: string;
-  melodyPhrase: MelodyNote[];
+  miniScore: MiniScore;
 }
 
 export interface SpaceAndSfxItem {

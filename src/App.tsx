@@ -214,11 +214,11 @@ export function App() {
       if (payload.kind === 'genre') {
         toggleGenre(payload.id, true);
         const g = GENRES.find((x) => x.id === payload.id);
-        if (g) playCleanMelodyPreview(g.melodyPhrase);
+        if (g) playCleanMelodyPreview(g.miniScore);
       } else if (payload.kind === 'mood') {
         toggleMood(payload.id, true);
         const m = MOODS.find((x) => x.id === payload.id);
-        if (m) playCleanMelodyPreview(m.melodyPhrase);
+        if (m) playCleanMelodyPreview(m.miniScore);
       } else if (payload.kind === 'instrument') {
         toggleInstrument(payload.id, true);
         const inst = INSTRUMENT_MAP.get(payload.id);
@@ -264,7 +264,7 @@ export function App() {
     }
     setRecipe(next);
     setFocusedInstId(lead.id);
-    playCleanMelodyPreview(g.melodyPhrase);
+    playCleanMelodyPreview(g.miniScore);
   };
 
   const handleClearAll = () => {

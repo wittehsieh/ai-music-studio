@@ -156,7 +156,7 @@ export const RecipeCanvas: React.FC<RecipeCanvasProps> = ({
                   return (
                     <span
                       key={id}
-                      onClick={() => playCleanMelodyPreview(g.melodyPhrase)}
+                      onClick={() => playCleanMelodyPreview(g.miniScore)}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/40 text-xs text-sky-100 cursor-pointer hover:bg-sky-500/25"
                     >
                       <span>{g.nameZh}</span>
@@ -180,7 +180,7 @@ export const RecipeCanvas: React.FC<RecipeCanvasProps> = ({
                   return (
                     <span
                       key={id}
-                      onClick={() => playCleanMelodyPreview(m.melodyPhrase)}
+                      onClick={() => playCleanMelodyPreview(m.miniScore)}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#162235] border border-[#263854] text-xs text-slate-200 cursor-pointer hover:border-sky-400/50"
                     >
                       <span>{m.nameZh}</span>
@@ -200,7 +200,7 @@ export const RecipeCanvas: React.FC<RecipeCanvasProps> = ({
 
                 {activeKey && (
                   <span
-                    onClick={() => playCleanMelodyPreview(activeKey.melodyPhrase)}
+                    onClick={() => playCleanMelodyPreview(activeKey.miniScore)}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#162235] border border-sky-500/30 text-xs text-sky-200 cursor-pointer"
                   >
                     <span>調性：{activeKey.nameZh}</span>

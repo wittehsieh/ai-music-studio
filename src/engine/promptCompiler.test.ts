@@ -23,15 +23,18 @@ describe('Vocabulary data integrity', () => {
     }
   });
 
-  it('provides clean melody phrases for every genre, mood, and musical key, plus metronome clicks for every groove', () => {
+  it('provides expressive multi-layered mini-scores for every genre, mood, and musical key, plus metronome clicks for every groove', () => {
     for (const g of GENRES) {
-      expect(g.melodyPhrase.length).toBeGreaterThanOrEqual(3);
+      expect(g.miniScore.lead.length).toBeGreaterThanOrEqual(4);
+      expect((g.miniScore.chords?.length ?? 0) + (g.miniScore.bass?.length ?? 0)).toBeGreaterThan(0);
     }
     for (const m of MOODS) {
-      expect(m.melodyPhrase.length).toBeGreaterThanOrEqual(3);
+      expect(m.miniScore.lead.length).toBeGreaterThanOrEqual(2);
+      expect((m.miniScore.chords?.length ?? 0) + (m.miniScore.bass?.length ?? 0)).toBeGreaterThan(0);
     }
     for (const k of MUSICAL_KEYS) {
-      expect(k.melodyPhrase.length).toBeGreaterThanOrEqual(3);
+      expect(k.miniScore.lead.length).toBeGreaterThanOrEqual(3);
+      expect(k.miniScore.chords?.length ?? 0).toBeGreaterThan(0);
     }
     for (const gr of GROOVES) {
       expect(gr.clicks.length).toBeGreaterThanOrEqual(4);

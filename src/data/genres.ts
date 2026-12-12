@@ -10,21 +10,45 @@ export const GENRE_GROUPS = [
 ] as const;
 
 export const GENRES: GenreItem[] = [
-  // 1. 華語・日系・ACG
+  // ================= 1. 華語・日系・ACG =================
   {
     id: 'mandopop_ballad',
     group: '華語・日系・ACG',
     nameZh: '華語抒情流行',
     nameEn: 'Mandopop Ballad',
-    desc: '鋼琴弦樂鋪陳、旋律抓耳好唱、副歌情感飽滿',
+    desc: '經典卡農抒情和弦走向、深情連綿的副歌旋律',
     promptTag: 'Mandopop ballad, heartfelt emotional melody',
     defaultBpm: 74,
     recommendedInstIds: ['grand_piano', 'felt_piano', 'orchestral_strings', 'solo_cello', 'acoustic_steel'],
     keywords: ['華語', '情歌', 'KTV', '抒情', '催淚', '流行'],
-    melodyPhrase: [
-      { midi: 60, dur: 0.24 }, { midi: 64, dur: 0.24 }, { midi: 67, dur: 0.32 },
-      { midi: 69, dur: 0.24 }, { midi: 67, dur: 0.24 }, { midi: 64, dur: 0.24 }, { midi: 62, dur: 0.45 },
-    ],
+    miniScore: {
+      bpm: 76,
+      leadTone: 'warm_lead',
+      reverb: 0.38,
+      chords: [
+        { midis: [60, 64, 67], beat: 0, dur: 1.9, articulation: 'pad' },      // C
+        { midis: [59, 62, 67], beat: 2, dur: 1.9, articulation: 'pad' },      // G/B
+        { midis: [57, 60, 64, 67], beat: 4, dur: 1.9, articulation: 'pad' },  // Am7
+        { midis: [53, 57, 60, 64], beat: 6, dur: 2.2, articulation: 'pad' },  // Fmaj7
+      ],
+      bass: [
+        { midi: 48, beat: 0, dur: 1.9 },
+        { midi: 47, beat: 2, dur: 1.9 },
+        { midi: 45, beat: 4, dur: 1.9 },
+        { midi: 41, beat: 6, dur: 2.2 },
+      ],
+      lead: [
+        { midi: 76, beat: 0, dur: 1.0 },
+        { midi: 74, beat: 1.0, dur: 0.5 },
+        { midi: 72, beat: 1.5, dur: 0.5 },
+        { midi: 74, beat: 2.0, dur: 1.5, vibrato: true },
+        { midi: 67, beat: 3.5, dur: 0.5 },
+        { midi: 72, beat: 4.0, dur: 1.0 },
+        { midi: 71, beat: 5.0, dur: 0.5 },
+        { midi: 69, beat: 5.5, dur: 0.5 },
+        { midi: 69, beat: 6.0, dur: 2.2, glideTo: 67, vibrato: true },
+      ],
+    },
     autoStructure: 'pop_vocal',
   },
   {
@@ -32,15 +56,40 @@ export const GENRES: GenreItem[] = [
     group: '華語・日系・ACG',
     nameZh: '國風／古風仙俠',
     nameEn: 'Guofeng Chinese Fusion',
-    desc: '東方五聲音階旋律，古箏琵琶竹笛融合現代節奏',
+    desc: '東方羽調五聲音階旋律，帶古韻滑音與山水仙俠意境',
     promptTag: 'Guofeng, traditional Chinese folk fusion, poetic pentatonic melody',
     defaultBpm: 88,
     recommendedInstIds: ['guzheng', 'pipa', 'erhu', 'dizi', 'xiao', 'taiko_drum'],
     keywords: ['國風', '古風', '武俠', '仙俠', '東方', '中國風', '仙氣'],
-    melodyPhrase: [
-      { midi: 62, dur: 0.22 }, { midi: 64, dur: 0.22 }, { midi: 67, dur: 0.28 },
-      { midi: 69, dur: 0.22 }, { midi: 74, dur: 0.34 }, { midi: 69, dur: 0.22 }, { midi: 67, dur: 0.45 },
-    ],
+    miniScore: {
+      bpm: 88,
+      leadTone: 'soft_flute_synth',
+      reverb: 0.48,
+      chords: [
+        { midis: [59, 62, 66], beat: 0, dur: 1.9, articulation: 'pad' }, // Bm
+        { midis: [55, 59, 62], beat: 2, dur: 1.9, articulation: 'pad' }, // G
+        { midis: [57, 61, 64], beat: 4, dur: 1.9, articulation: 'pad' }, // A
+        { midis: [54, 59, 62], beat: 6, dur: 2.2, articulation: 'pad' }, // Bm
+      ],
+      bass: [
+        { midi: 47, beat: 0, dur: 1.9 },
+        { midi: 43, beat: 2, dur: 1.9 },
+        { midi: 45, beat: 4, dur: 1.9 },
+        { midi: 47, beat: 6, dur: 2.2 },
+      ],
+      lead: [
+        { midi: 78, beat: 0, dur: 0.75 },
+        { midi: 81, beat: 0.75, dur: 0.75 },
+        { midi: 83, beat: 1.5, dur: 0.5 },
+        { midi: 83, beat: 2.0, dur: 1.0, glideTo: 85 },
+        { midi: 81, beat: 3.0, dur: 0.5 },
+        { midi: 78, beat: 3.5, dur: 0.5 },
+        { midi: 76, beat: 4.0, dur: 1.0 },
+        { midi: 74, beat: 5.0, dur: 0.5 },
+        { midi: 76, beat: 5.5, dur: 0.5 },
+        { midi: 78, beat: 6.0, dur: 2.2, vibrato: true },
+      ],
+    },
     autoStructure: 'pop_vocal',
   },
   {
@@ -48,15 +97,46 @@ export const GENRES: GenreItem[] = [
     group: '華語・日系・ACG',
     nameZh: '80s 日系都會 City Pop',
     nameEn: '1980s Japanese City Pop',
-    desc: '夏夜海濱兜風感、微醺爵士七九和弦與彈跳律動',
+    desc: '經典丸サ和弦（Fmaj7→E7→Am7→Gm7）配八度彈跳貝斯與夏夜旋律',
     promptTag: '1980s Japanese City Pop, breezy retro urban groove, lush jazzy chords',
     defaultBpm: 108,
     recommendedInstIds: ['rhodes_piano', 'slap_bass', 'alto_sax', 'clean_electric', 'brass_section', 'fm_synth'],
     keywords: ['日本', '都會', '兜風', '復古', '夏夜', '微醺', '80年代'],
-    melodyPhrase: [
-      { midi: 64, dur: 0.18 }, { midi: 67, dur: 0.18 }, { midi: 71, dur: 0.26 },
-      { midi: 74, dur: 0.18 }, { midi: 72, dur: 0.22 }, { midi: 71, dur: 0.18 }, { midi: 67, dur: 0.38 },
-    ],
+    miniScore: {
+      bpm: 110,
+      leadTone: 'bell_glass',
+      reverb: 0.32,
+      chords: [
+        { midis: [60, 64, 69], beat: 0, dur: 1.4, articulation: 'comp' },     // Fmaj7
+        { midis: [59, 62, 68], beat: 2, dur: 1.4, articulation: 'comp' },     // E7
+        { midis: [60, 64, 67], beat: 4, dur: 1.4, articulation: 'comp' },     // Am7
+        { midis: [58, 62, 65], beat: 6, dur: 1.6, articulation: 'comp' },     // Gm7
+      ],
+      bass: [
+        { midi: 41, beat: 0, dur: 0.45, style: 'punch' },
+        { midi: 53, beat: 0.75, dur: 0.4, style: 'punch' },
+        { midi: 41, beat: 1.5, dur: 0.4, style: 'punch' },
+        { midi: 40, beat: 2.0, dur: 0.45, style: 'punch' },
+        { midi: 52, beat: 2.75, dur: 0.4, style: 'punch' },
+        { midi: 45, beat: 4.0, dur: 0.45, style: 'punch' },
+        { midi: 57, beat: 4.75, dur: 0.4, style: 'punch' },
+        { midi: 43, beat: 6.0, dur: 0.7, style: 'punch' },
+        { midi: 48, beat: 7.0, dur: 0.8, style: 'punch' },
+      ],
+      lead: [
+        { midi: 81, beat: 0, dur: 0.5 },
+        { midi: 79, beat: 0.5, dur: 0.5 },
+        { midi: 76, beat: 1.0, dur: 0.75 },
+        { midi: 76, beat: 2.0, dur: 0.5 },
+        { midi: 77, beat: 2.5, dur: 0.5 },
+        { midi: 80, beat: 3.0, dur: 0.85 },
+        { midi: 81, beat: 4.0, dur: 0.75 },
+        { midi: 79, beat: 4.75, dur: 0.75 },
+        { midi: 76, beat: 5.5, dur: 0.5 },
+        { midi: 77, beat: 6.0, dur: 0.75 },
+        { midi: 79, beat: 6.75, dur: 1.1, vibrato: true },
+      ],
+    },
     autoStructure: 'pop_vocal',
   },
   {
@@ -64,15 +144,36 @@ export const GENRES: GenreItem[] = [
     group: '華語・日系・ACG',
     nameZh: '日系流行 J-Pop',
     nameEn: 'Modern J-Pop',
-    desc: '明快青春、和弦轉折豐富、充滿活力的抓耳副歌',
+    desc: '日系王道進行（IV→V→IIIm→VIm），明快青春抓耳副歌',
     promptTag: 'J-Pop, bright catchy melody, sparkling arrangement',
     defaultBpm: 126,
     recommendedInstIds: ['grand_piano', 'clean_electric', 'arp_synth', 'finger_bass', 'acoustic_drums'],
     keywords: ['日系', '日本', '青春', '活力', '抓耳'],
-    melodyPhrase: [
-      { midi: 67, dur: 0.15 }, { midi: 69, dur: 0.15 }, { midi: 71, dur: 0.15 },
-      { midi: 74, dur: 0.25 }, { midi: 72, dur: 0.15 }, { midi: 71, dur: 0.15 }, { midi: 76, dur: 0.36 },
-    ],
+    miniScore: {
+      bpm: 128,
+      leadTone: 'bright_synth',
+      reverb: 0.25,
+      chords: [
+        { midis: [60, 65, 69], beat: 0, dur: 1.8, articulation: 'comp' }, // F
+        { midis: [59, 62, 67], beat: 2, dur: 1.8, articulation: 'comp' }, // G
+        { midis: [59, 64, 67], beat: 4, dur: 1.8, articulation: 'comp' }, // Em
+        { midis: [60, 64, 69], beat: 6, dur: 1.8, articulation: 'comp' }, // Am
+      ],
+      bass: [
+        { midi: 41, beat: 0, dur: 0.9, style: 'punch' }, { midi: 41, beat: 1, dur: 0.9, style: 'punch' },
+        { midi: 43, beat: 2, dur: 0.9, style: 'punch' }, { midi: 43, beat: 3, dur: 0.9, style: 'punch' },
+        { midi: 40, beat: 4, dur: 0.9, style: 'punch' }, { midi: 40, beat: 5, dur: 0.9, style: 'punch' },
+        { midi: 45, beat: 6, dur: 1.8, style: 'punch' },
+      ],
+      lead: [
+        { midi: 72, beat: 0, dur: 0.5 }, { midi: 76, beat: 0.5, dur: 0.5 },
+        { midi: 77, beat: 1.0, dur: 0.5 }, { midi: 81, beat: 1.5, dur: 0.5 },
+        { midi: 79, beat: 2.0, dur: 1.0 }, { midi: 74, beat: 3.0, dur: 0.8 },
+        { midi: 76, beat: 4.0, dur: 0.5 }, { midi: 79, beat: 4.5, dur: 0.5 },
+        { midi: 83, beat: 5.0, dur: 0.9 },
+        { midi: 81, beat: 6.0, dur: 1.9, vibrato: true },
+      ],
+    },
     autoStructure: 'pop_vocal',
   },
   {
@@ -80,15 +181,40 @@ export const GENRES: GenreItem[] = [
     group: '華語・日系・ACG',
     nameZh: '動漫熱血片頭 Anime OP',
     nameEn: 'Anime Opening J-Rock',
-    desc: '疾走鼓點、熱血電吉他與弦樂交織的王道燃曲',
+    desc: '高速八分音符疾走低音（Dm→Bb→C→Dm）配高亢燃系戰鬥旋律',
     promptTag: 'Anime opening theme, high-energy J-rock fusion, dramatic soaring melody',
     defaultBpm: 168,
     recommendedInstIds: ['distortion_guitar', 'orchestral_strings', 'grand_piano', 'pick_bass', 'acoustic_drums'],
     keywords: ['動漫', '熱血', '燃', 'ACG', '動畫', '戰鬥', '日搖'],
-    melodyPhrase: [
-      { midi: 64, dur: 0.13 }, { midi: 67, dur: 0.13 }, { midi: 69, dur: 0.13 },
-      { midi: 71, dur: 0.22 }, { midi: 74, dur: 0.14 }, { midi: 76, dur: 0.38 },
-    ],
+    miniScore: {
+      bpm: 164,
+      leadTone: 'bright_synth',
+      reverb: 0.26,
+      chords: [
+        { midis: [57, 62, 65], beat: 0, dur: 1.9, articulation: 'comp' }, // Dm
+        { midis: [58, 62, 65], beat: 2, dur: 1.9, articulation: 'comp' }, // Bb
+        { midis: [60, 64, 67], beat: 4, dur: 1.9, articulation: 'comp' }, // C
+        { midis: [57, 62, 65], beat: 6, dur: 2.2, articulation: 'comp' }, // Dm
+      ],
+      bass: [
+        { midi: 38, beat: 0, dur: 0.45, style: 'gritty' }, { midi: 38, beat: 0.5, dur: 0.45, style: 'gritty' },
+        { midi: 38, beat: 1, dur: 0.45, style: 'gritty' }, { midi: 38, beat: 1.5, dur: 0.45, style: 'gritty' },
+        { midi: 46, beat: 2, dur: 0.45, style: 'gritty' }, { midi: 46, beat: 2.5, dur: 0.45, style: 'gritty' },
+        { midi: 46, beat: 3, dur: 0.45, style: 'gritty' }, { midi: 46, beat: 3.5, dur: 0.45, style: 'gritty' },
+        { midi: 48, beat: 4, dur: 0.45, style: 'gritty' }, { midi: 48, beat: 4.5, dur: 0.45, style: 'gritty' },
+        { midi: 48, beat: 5, dur: 0.45, style: 'gritty' }, { midi: 49, beat: 5.5, dur: 0.45, style: 'gritty' },
+        { midi: 50, beat: 6, dur: 2.0, style: 'gritty' },
+      ],
+      lead: [
+        { midi: 74, beat: 0, dur: 0.5 }, { midi: 76, beat: 0.5, dur: 0.5 },
+        { midi: 77, beat: 1.0, dur: 1.0 },
+        { midi: 77, beat: 2.0, dur: 0.5 }, { midi: 79, beat: 2.5, dur: 0.5 },
+        { midi: 81, beat: 3.0, dur: 1.0 },
+        { midi: 79, beat: 4.0, dur: 0.5 }, { midi: 81, beat: 4.5, dur: 0.5 },
+        { midi: 84, beat: 5.0, dur: 1.0 },
+        { midi: 86, beat: 6.0, dur: 2.2, vibrato: true },
+      ],
+    },
     autoStructure: 'rock_anthem',
   },
   {
@@ -96,15 +222,31 @@ export const GENRES: GenreItem[] = [
     group: '華語・日系・ACG',
     nameZh: '可愛未來貝斯',
     nameEn: 'Kawaii Future Bass',
-    desc: '糖果般俏皮彈跳的閃亮電子旋律與電玩點綴',
+    desc: '糖果般切分彈跳的閃亮七九和弦與高音跳躍電玩旋律',
     promptTag: 'Kawaii Future Bass, bubbly cute melody, sparkling supersaw chords',
     defaultBpm: 138,
     recommendedInstIds: ['pluck_synth', 'supersaw_lead', 'glockenspiel', 'music_box', 'chiptune_synth', 'sub_808'],
     keywords: ['可愛', '甜美', '電玩', 'VTuber', '二次元', '俏皮'],
-    melodyPhrase: [
-      { midi: 72, dur: 0.13 }, { midi: 76, dur: 0.13 }, { midi: 79, dur: 0.13 },
-      { midi: 81, dur: 0.2 }, { midi: 79, dur: 0.13 }, { midi: 84, dur: 0.3 },
-    ],
+    miniScore: {
+      bpm: 138,
+      leadTone: 'bell_glass',
+      reverb: 0.3,
+      chords: [
+        { midis: [60, 64, 67, 71], beat: 0, dur: 0.6, articulation: 'staccato' },
+        { midis: [60, 64, 67, 71], beat: 0.75, dur: 0.6, articulation: 'staccato' },
+        { midis: [62, 67, 71, 74], beat: 2, dur: 0.6, articulation: 'staccato' },
+        { midis: [62, 67, 71, 74], beat: 2.75, dur: 0.6, articulation: 'staccato' },
+        { midis: [60, 64, 69, 72], beat: 4, dur: 1.8, articulation: 'comp' },
+        { midis: [60, 65, 69, 72], beat: 6, dur: 1.8, articulation: 'comp' },
+      ],
+      lead: [
+        { midi: 79, beat: 0, dur: 0.4 }, { midi: 84, beat: 0.75, dur: 0.5 },
+        { midi: 86, beat: 1.5, dur: 0.4 },
+        { midi: 83, beat: 2.0, dur: 0.4 }, { midi: 86, beat: 2.75, dur: 0.5 },
+        { midi: 88, beat: 4.0, dur: 0.75 }, { midi: 84, beat: 4.75, dur: 0.75 },
+        { midi: 81, beat: 6.0, dur: 0.75 }, { midi: 84, beat: 6.75, dur: 1.1 },
+      ],
+    },
     autoStructure: 'electronic_drop',
   },
   {
@@ -112,15 +254,35 @@ export const GENRES: GenreItem[] = [
     group: '華語・日系・ACG',
     nameZh: '奇幻電玩原聲帶 Game OST',
     nameEn: 'Fantasy JRPG Video Game OST',
-    desc: '主題旋律鮮明、適合冒險城鎮或史詩頭目戰配樂',
+    desc: '經典奇幻冒險 Dorian 調式主題（Dm→C→Bb→C），一聽就像踏上旅程',
     promptTag: 'Fantasy video game soundtrack, JRPG OST, memorable adventurous theme',
     defaultBpm: 112,
     recommendedInstIds: ['concert_harp', 'concert_flute', 'oboe', 'orchestral_strings', 'ocarina', 'timpani'],
     keywords: ['遊戲', '電玩', 'BGM', '配樂', 'RPG', '奇幻', '冒險'],
-    melodyPhrase: [
-      { midi: 62, dur: 0.2 }, { midi: 69, dur: 0.24 }, { midi: 67, dur: 0.18 },
-      { midi: 65, dur: 0.18 }, { midi: 64, dur: 0.2 }, { midi: 69, dur: 0.4 },
-    ],
+    miniScore: {
+      bpm: 114,
+      leadTone: 'warm_lead',
+      reverb: 0.42,
+      chords: [
+        { midis: [57, 62, 65], beat: 0, dur: 1.9, articulation: 'pad' }, // Dm
+        { midis: [55, 60, 64], beat: 2, dur: 1.9, articulation: 'pad' }, // C
+        { midis: [58, 62, 65], beat: 4, dur: 1.9, articulation: 'pad' }, // Bb
+        { midis: [55, 60, 64], beat: 6, dur: 2.0, articulation: 'pad' }, // C
+      ],
+      bass: [
+        { midi: 38, beat: 0, dur: 1.9 },
+        { midi: 36, beat: 2, dur: 1.9 },
+        { midi: 46, beat: 4, dur: 1.9 },
+        { midi: 48, beat: 6, dur: 2.0 },
+      ],
+      lead: [
+        { midi: 74, beat: 0, dur: 1.0 }, { midi: 81, beat: 1.0, dur: 1.0 },
+        { midi: 79, beat: 2.0, dur: 1.0 }, { midi: 76, beat: 3.0, dur: 1.0 },
+        { midi: 77, beat: 4.0, dur: 0.75 }, { midi: 79, beat: 4.75, dur: 0.75 },
+        { midi: 81, beat: 5.5, dur: 0.5 },
+        { midi: 79, beat: 6.0, dur: 2.0, vibrato: true },
+      ],
+    },
     autoStructure: 'cinematic_build',
   },
   {
@@ -128,33 +290,73 @@ export const GENRES: GenreItem[] = [
     group: '華語・日系・ACG',
     nameZh: '日式和風侘寂',
     nameEn: 'Traditional Japanese Wafuu',
-    desc: '京都櫻花與武士禪意，獨特日式都節音階色彩',
+    desc: '日本傳統「都節音階（櫻花調式 E-F-A-B-C）」，一秒置身京都寺院',
     promptTag: 'Traditional Japanese Wafuu fusion, Miyako-bushi scale, zen aesthetic',
     defaultBpm: 92,
     recommendedInstIds: ['koto', 'shamisen', 'shakuhachi', 'taiko_drum'],
     keywords: ['和風', '京都', '日本傳統', '武士', '忍者', '櫻花', '禪'],
-    melodyPhrase: [
-      { midi: 64, dur: 0.24 }, { midi: 65, dur: 0.28 }, { midi: 69, dur: 0.24 },
-      { midi: 71, dur: 0.24 }, { midi: 69, dur: 0.22 }, { midi: 65, dur: 0.42 },
-    ],
+    miniScore: {
+      bpm: 84,
+      leadTone: 'bell_glass',
+      reverb: 0.48,
+      chords: [
+        { midis: [52, 59], beat: 0, dur: 3.8, articulation: 'pad' },
+        { midis: [53, 57, 64], beat: 4, dur: 3.8, articulation: 'pad' },
+      ],
+      bass: [
+        { midi: 40, beat: 0, dur: 3.8 },
+        { midi: 40, beat: 4, dur: 3.8 },
+      ],
+      lead: [
+        { midi: 69, beat: 0, dur: 0.9 }, { midi: 69, beat: 1.0, dur: 0.9 },
+        { midi: 71, beat: 2.0, dur: 1.8, vibrato: true },
+        { midi: 69, beat: 4.0, dur: 0.65 }, { midi: 71, beat: 4.7, dur: 0.65 },
+        { midi: 72, beat: 5.4, dur: 0.6 }, { midi: 71, beat: 6.0, dur: 0.6 },
+        { midi: 69, beat: 6.6, dur: 0.5 }, { midi: 65, beat: 7.1, dur: 0.5 },
+        { midi: 64, beat: 7.6, dur: 1.4, vibrato: true },
+      ],
+    },
     autoStructure: 'cinematic_build',
   },
 
-  // 2. 電子・舞曲
+  // ================= 2. 電子・舞曲 =================
   {
     id: 'synthwave',
     group: '電子・舞曲',
     nameZh: '80s 復古合成波',
     nameEn: 'Synthwave / Retrowave',
-    desc: '紫紅霓虹夜景、復古未來感脈動與閃耀合成器',
+    desc: '標誌性連續八分脈動低音（Am→F→C→G）配霓虹復古未來感主旋律',
     promptTag: '1980s Synthwave, Retrowave, retro-futuristic neon pulse',
     defaultBpm: 118,
     recommendedInstIds: ['arp_synth', 'analog_pad', 'moog_lead', 'gated_80s_drums', 'sidechain_bass'],
     keywords: ['霓虹', '80年代', '復古', '開車', '夜景', '電子'],
-    melodyPhrase: [
-      { midi: 57, dur: 0.15 }, { midi: 64, dur: 0.15 }, { midi: 67, dur: 0.15 },
-      { midi: 69, dur: 0.22 }, { midi: 67, dur: 0.15 }, { midi: 64, dur: 0.15 }, { midi: 60, dur: 0.35 },
-    ],
+    miniScore: {
+      bpm: 118,
+      leadTone: 'bright_synth',
+      reverb: 0.42,
+      chords: [
+        { midis: [57, 60, 64], beat: 0, dur: 1.9, articulation: 'pad' },
+        { midis: [53, 57, 60], beat: 2, dur: 1.9, articulation: 'pad' },
+        { midis: [55, 60, 64], beat: 4, dur: 1.9, articulation: 'pad' },
+        { midis: [55, 59, 62], beat: 6, dur: 1.9, articulation: 'pad' },
+      ],
+      bass: [
+        { midi: 45, beat: 0, dur: 0.4, style: 'punch' }, { midi: 45, beat: 0.5, dur: 0.4, style: 'punch' },
+        { midi: 57, beat: 1, dur: 0.4, style: 'punch' }, { midi: 45, beat: 1.5, dur: 0.4, style: 'punch' },
+        { midi: 41, beat: 2, dur: 0.4, style: 'punch' }, { midi: 41, beat: 2.5, dur: 0.4, style: 'punch' },
+        { midi: 53, beat: 3, dur: 0.4, style: 'punch' }, { midi: 41, beat: 3.5, dur: 0.4, style: 'punch' },
+        { midi: 48, beat: 4, dur: 0.4, style: 'punch' }, { midi: 48, beat: 4.5, dur: 0.4, style: 'punch' },
+        { midi: 60, beat: 5, dur: 0.4, style: 'punch' }, { midi: 48, beat: 5.5, dur: 0.4, style: 'punch' },
+        { midi: 43, beat: 6, dur: 0.4, style: 'punch' }, { midi: 43, beat: 6.5, dur: 0.4, style: 'punch' },
+        { midi: 55, beat: 7, dur: 0.8, style: 'punch' },
+      ],
+      lead: [
+        { midi: 76, beat: 0, dur: 1.25 }, { midi: 71, beat: 1.25, dur: 0.75 },
+        { midi: 72, beat: 2.0, dur: 1.25 }, { midi: 76, beat: 3.25, dur: 0.75 },
+        { midi: 79, beat: 4.0, dur: 1.5 }, { midi: 76, beat: 5.5, dur: 0.5 },
+        { midi: 74, beat: 6.0, dur: 1.9, vibrato: true },
+      ],
+    },
     autoStructure: 'electronic_drop',
   },
   {
@@ -162,15 +364,37 @@ export const GENRES: GenreItem[] = [
     group: '電子・舞曲',
     nameZh: '賽博龐克暗黑電音',
     nameEn: 'Cyberpunk Midtempo Bass',
-    desc: '冷酷科幻工業感、重度失真低音與高張力節拍',
+    desc: '重度失真工業低音切分 Riff 與半音緊繃科幻戰鬥張力',
     promptTag: 'Dark Cyberpunk electronic, midtempo industrial bass, dystopian sci-fi',
     defaultBpm: 105,
     recommendedInstIds: ['reese_bass', 'acid_303', 'arp_synth', 'tr909_drums', 'modular_synth'],
     keywords: ['賽博龐克', '科幻', '未來', '暗黑', '機械', '戰鬥'],
-    melodyPhrase: [
-      { midi: 50, dur: 0.2 }, { midi: 51, dur: 0.2 }, { midi: 50, dur: 0.18 },
-      { midi: 57, dur: 0.22 }, { midi: 53, dur: 0.2 }, { midi: 50, dur: 0.4 },
-    ],
+    miniScore: {
+      bpm: 104,
+      leadTone: 'dark_tension',
+      reverb: 0.3,
+      chords: [
+        { midis: [50, 56, 62], beat: 0, dur: 3.5, articulation: 'pad' },
+        { midis: [50, 55, 61], beat: 4, dur: 3.5, articulation: 'pad' },
+      ],
+      bass: [
+        { midi: 38, beat: 0, dur: 0.4, style: 'gritty' },
+        { midi: 38, beat: 0.5, dur: 0.4, style: 'gritty' },
+        { midi: 39, beat: 1.0, dur: 0.65, style: 'gritty' },
+        { midi: 38, beat: 2.0, dur: 0.4, style: 'gritty' },
+        { midi: 44, beat: 2.75, dur: 0.5, style: 'gritty' },
+        { midi: 38, beat: 4.0, dur: 0.4, style: 'gritty' },
+        { midi: 38, beat: 4.5, dur: 0.4, style: 'gritty' },
+        { midi: 41, beat: 5.0, dur: 0.65, style: 'gritty' },
+        { midi: 37, beat: 6.0, dur: 1.4, style: 'gritty' },
+      ],
+      lead: [
+        { midi: 62, beat: 0, dur: 0.5 }, { midi: 63, beat: 1.0, dur: 0.75 },
+        { midi: 62, beat: 2.0, dur: 0.5 }, { midi: 68, beat: 2.75, dur: 0.8 },
+        { midi: 62, beat: 4.0, dur: 0.5 }, { midi: 65, beat: 5.0, dur: 0.75 },
+        { midi: 61, beat: 6.0, dur: 1.5, glideTo: 50 },
+      ],
+    },
     autoStructure: 'electronic_drop',
   },
   {
@@ -178,15 +402,29 @@ export const GENRES: GenreItem[] = [
     group: '電子・舞曲',
     nameZh: '迷幻蒸氣波',
     nameEn: 'Vaporwave / Chillwave',
-    desc: '放慢的老錄影帶懷舊百貨音樂，夢幻微失真回音',
+    desc: '放慢磁帶微走音的老百貨夢幻九和弦（Ebmaj9→Cm9），慵懶迷離',
     promptTag: 'Vaporwave, Chillwave, nostalgic slowed-tape dreamy synth nostalgia',
     defaultBpm: 80,
     recommendedInstIds: ['fm_synth', 'rhodes_piano', 'alto_sax', 'analog_pad'],
     keywords: ['蒸氣波', '復古', '迷幻', '磁帶', '懷舊', '放空'],
-    melodyPhrase: [
-      { midi: 60, dur: 0.3 }, { midi: 67, dur: 0.3 }, { midi: 65, dur: 0.28 },
-      { midi: 64, dur: 0.32 }, { midi: 62, dur: 0.45 },
-    ],
+    miniScore: {
+      bpm: 74,
+      leadTone: 'bell_glass',
+      reverb: 0.58,
+      wobble: true,
+      chords: [
+        { midis: [55, 58, 62, 65], beat: 0, dur: 3.6, articulation: 'pad' }, // Ebmaj9
+        { midis: [51, 55, 58, 62], beat: 4, dur: 3.8, articulation: 'pad' }, // Cm9
+      ],
+      bass: [
+        { midi: 39, beat: 0, dur: 3.6 },
+        { midi: 36, beat: 4, dur: 3.8 },
+      ],
+      lead: [
+        { midi: 74, beat: 0.5, dur: 1.2 }, { midi: 70, beat: 1.8, dur: 1.6 },
+        { midi: 72, beat: 4.5, dur: 1.1 }, { midi: 67, beat: 5.7, dur: 2.0, glideTo: 65 },
+      ],
+    },
     autoStructure: 'chill_loop',
   },
   {
@@ -194,15 +432,34 @@ export const GENRES: GenreItem[] = [
     group: '電子・舞曲',
     nameZh: '時尚深邃浩室 Deep House',
     nameEn: 'Deep House',
-    desc: '穩定四四拍律動，精品酒吧與海灘派對的微醺感',
+    desc: '穩定四四拍重低音搭配反拍切分小九和弦（Off-beat Stabs），精品夜店微醺感',
     promptTag: 'Deep House, hypnotic four-on-the-floor groove, warm club atmosphere',
     defaultBpm: 122,
     recommendedInstIds: ['pluck_synth', 'rhodes_piano', 'sidechain_bass', 'tr909_drums'],
     keywords: ['浩室', '夜店', '時尚', '派對', '舞曲', '微醺'],
-    melodyPhrase: [
-      { midi: 60, dur: 0.18 }, { midi: 63, dur: 0.18 }, { midi: 67, dur: 0.24 },
-      { midi: 70, dur: 0.18 }, { midi: 67, dur: 0.32 },
-    ],
+    miniScore: {
+      bpm: 122,
+      leadTone: 'warm_lead',
+      reverb: 0.36,
+      chords: [
+        { midis: [60, 63, 67, 70], beat: 0.5, dur: 0.55, articulation: 'staccato' },
+        { midis: [60, 63, 67, 70], beat: 2.25, dur: 0.65, articulation: 'staccato' },
+        { midis: [58, 62, 65, 68], beat: 4.5, dur: 0.55, articulation: 'staccato' },
+        { midis: [58, 62, 65, 68], beat: 6.25, dur: 0.75, articulation: 'staccato' },
+      ],
+      bass: [
+        { midi: 36, beat: 0, dur: 0.45, style: 'sub' }, { midi: 36, beat: 1, dur: 0.45, style: 'sub' },
+        { midi: 36, beat: 2, dur: 0.45, style: 'sub' }, { midi: 39, beat: 3, dur: 0.45, style: 'sub' },
+        { midi: 41, beat: 4, dur: 0.45, style: 'sub' }, { midi: 41, beat: 5, dur: 0.45, style: 'sub' },
+        { midi: 43, beat: 6, dur: 0.45, style: 'sub' }, { midi: 43, beat: 7, dur: 0.45, style: 'sub' },
+      ],
+      lead: [
+        { midi: 72, beat: 0.5, dur: 0.5 }, { midi: 75, beat: 1.5, dur: 0.5 },
+        { midi: 74, beat: 2.25, dur: 1.0 },
+        { midi: 72, beat: 4.5, dur: 0.5 }, { midi: 70, beat: 5.5, dur: 0.5 },
+        { midi: 67, beat: 6.25, dur: 1.2 },
+      ],
+    },
     autoStructure: 'electronic_drop',
   },
   {
@@ -210,15 +467,30 @@ export const GENRES: GenreItem[] = [
     group: '電子・舞曲',
     nameZh: '極簡科技舞曲 Techno',
     nameEn: 'Minimal / Melodic Techno',
-    desc: '地下俱樂部催眠重複節拍與漸進演化的合成音色',
+    desc: '每拍不間斷的工業大鼓低頻與催眠重複的十六分音符電音序列',
     promptTag: 'Melodic Minimal Techno, hypnotic driving pulse, underground club',
     defaultBpm: 128,
     recommendedInstIds: ['acid_303', 'tr909_drums', 'arp_synth', 'analog_pad'],
     keywords: ['電音', '催眠', '俱樂部', '工業', '律動'],
-    melodyPhrase: [
-      { midi: 57, dur: 0.14 }, { midi: 57, dur: 0.14 }, { midi: 60, dur: 0.14 },
-      { midi: 57, dur: 0.14 }, { midi: 64, dur: 0.14 }, { midi: 62, dur: 0.26 },
-    ],
+    miniScore: {
+      bpm: 130,
+      leadTone: 'dark_tension',
+      reverb: 0.34,
+      bass: [
+        { midi: 33, beat: 0, dur: 0.4, style: 'sub' }, { midi: 33, beat: 1, dur: 0.4, style: 'sub' },
+        { midi: 33, beat: 2, dur: 0.4, style: 'sub' }, { midi: 33, beat: 3, dur: 0.4, style: 'sub' },
+        { midi: 33, beat: 4, dur: 0.4, style: 'sub' }, { midi: 33, beat: 5, dur: 0.4, style: 'sub' },
+        { midi: 33, beat: 6, dur: 0.4, style: 'sub' }, { midi: 33, beat: 7, dur: 0.4, style: 'sub' },
+      ],
+      lead: [
+        { midi: 57, beat: 0, dur: 0.35 }, { midi: 60, beat: 0.75, dur: 0.35 },
+        { midi: 57, beat: 1.5, dur: 0.35 }, { midi: 64, beat: 2.25, dur: 0.35 },
+        { midi: 57, beat: 3.0, dur: 0.35 }, { midi: 65, beat: 3.5, dur: 0.35 },
+        { midi: 57, beat: 4.0, dur: 0.35 }, { midi: 60, beat: 4.75, dur: 0.35 },
+        { midi: 64, beat: 5.5, dur: 0.35 }, { midi: 69, beat: 6.25, dur: 0.5 },
+        { midi: 65, beat: 7.0, dur: 0.7 },
+      ],
+    },
     autoStructure: 'electronic_drop',
   },
   {
@@ -226,15 +498,34 @@ export const GENRES: GenreItem[] = [
     group: '電子・舞曲',
     nameZh: '音樂祭沸騰電音 EDM / Trance',
     nameEn: 'Euphoric Trance & Festival EDM',
-    desc: '層層鋪陳飛行感旋律後迎來全場跳躍的大爆發',
+    desc: '高能量慶典和弦推進（Am→F→C→G）與全場跳躍的高音沸騰主旋律',
     promptTag: 'Euphoric Progressive Trance, Festival EDM, massive stadium anthem',
     defaultBpm: 132,
     recommendedInstIds: ['supersaw_lead', 'arp_synth', 'grand_piano', 'sidechain_bass', 'tr909_drums'],
     keywords: ['音樂祭', '狂歡', '派對', '爆發', '沸騰'],
-    melodyPhrase: [
-      { midi: 69, dur: 0.15 }, { midi: 72, dur: 0.15 }, { midi: 76, dur: 0.15 },
-      { midi: 81, dur: 0.28 }, { midi: 79, dur: 0.15 }, { midi: 76, dur: 0.32 },
-    ],
+    miniScore: {
+      bpm: 134,
+      leadTone: 'bright_synth',
+      reverb: 0.45,
+      chords: [
+        { midis: [57, 60, 64], beat: 0, dur: 1.9, articulation: 'comp' },
+        { midis: [53, 57, 60], beat: 2, dur: 1.9, articulation: 'comp' },
+        { midis: [60, 64, 67], beat: 4, dur: 1.9, articulation: 'comp' },
+        { midis: [59, 62, 67], beat: 6, dur: 1.9, articulation: 'comp' },
+      ],
+      bass: [
+        { midi: 45, beat: 0, dur: 1.8, style: 'punch' },
+        { midi: 41, beat: 2, dur: 1.8, style: 'punch' },
+        { midi: 48, beat: 4, dur: 1.8, style: 'punch' },
+        { midi: 43, beat: 6, dur: 1.8, style: 'punch' },
+      ],
+      lead: [
+        { midi: 76, beat: 0, dur: 0.5 }, { midi: 76, beat: 0.75, dur: 0.5 }, { midi: 81, beat: 1.5, dur: 0.5 },
+        { midi: 77, beat: 2.0, dur: 0.5 }, { midi: 77, beat: 2.75, dur: 0.5 }, { midi: 81, beat: 3.5, dur: 0.5 },
+        { midi: 79, beat: 4.0, dur: 0.5 }, { midi: 84, beat: 4.75, dur: 0.75 }, { midi: 83, beat: 5.5, dur: 0.5 },
+        { midi: 83, beat: 6.0, dur: 0.75 }, { midi: 79, beat: 6.75, dur: 1.1 },
+      ],
+    },
     autoStructure: 'electronic_drop',
   },
   {
@@ -242,15 +533,32 @@ export const GENRES: GenreItem[] = [
     group: '電子・舞曲',
     nameZh: '空靈鼓打貝斯 Liquid DnB',
     nameEn: 'Liquid Drum & Bass',
-    desc: '170 BPM 高速流暢碎拍鼓組，卻搭配極溫柔的鋼琴與空靈氛圍',
+    desc: '深沉綿長超低音結合高速流暢的清透高音水滴琶音，夜駕飛行感',
     promptTag: 'Liquid Drum and Bass, fast rolling breakbeat with lush emotional chords',
     defaultBpm: 172,
     recommendedInstIds: ['rhodes_piano', 'analog_pad', 'reese_bass', 'boombap_drums'],
     keywords: ['高速', '碎拍', '空靈', '疾馳', '夜駕'],
-    melodyPhrase: [
-      { midi: 65, dur: 0.14 }, { midi: 69, dur: 0.14 }, { midi: 72, dur: 0.2 },
-      { midi: 76, dur: 0.28 }, { midi: 74, dur: 0.34 },
-    ],
+    miniScore: {
+      bpm: 170,
+      leadTone: 'bell_glass',
+      reverb: 0.52,
+      chords: [
+        { midis: [57, 60, 64, 67], beat: 0, dur: 3.8, articulation: 'pad' },
+        { midis: [53, 57, 60, 64], beat: 4, dur: 3.8, articulation: 'pad' },
+      ],
+      bass: [
+        { midi: 45, beat: 0, dur: 2.4, style: 'sub' },
+        { midi: 43, beat: 2.5, dur: 1.3, style: 'sub' },
+        { midi: 41, beat: 4.0, dur: 3.8, style: 'sub' },
+      ],
+      lead: [
+        { midi: 76, beat: 0, dur: 0.5 }, { midi: 79, beat: 0.5, dur: 0.5 },
+        { midi: 81, beat: 1.0, dur: 0.5 }, { midi: 84, beat: 1.5, dur: 1.2 },
+        { midi: 83, beat: 3.0, dur: 0.9 },
+        { midi: 81, beat: 4.0, dur: 0.5 }, { midi: 76, beat: 4.5, dur: 0.5 },
+        { midi: 79, beat: 5.0, dur: 2.6 },
+      ],
+    },
     autoStructure: 'electronic_drop',
   },
   {
@@ -258,15 +566,30 @@ export const GENRES: GenreItem[] = [
     group: '電子・舞曲',
     nameZh: '像素紅白機 8-Bit',
     nameEn: '8-Bit Chiptune',
-    desc: '復古掌機與街機卡帶的可愛方波電子旋律',
+    desc: '零殘響純方波像素街機旋律＋彈跳紅白機低音，一秒回到童年過關畫面',
     promptTag: '8-bit Chiptune, retro arcade console melody, nostalgic pixel game',
     defaultBpm: 136,
     recommendedInstIds: ['chiptune_synth', 'arp_synth'],
     keywords: ['像素', '紅白機', '復古電玩', '8bit', '街機'],
-    melodyPhrase: [
-      { midi: 72, dur: 0.11 }, { midi: 76, dur: 0.11 }, { midi: 79, dur: 0.11 },
-      { midi: 84, dur: 0.16 }, { midi: 79, dur: 0.11 }, { midi: 84, dur: 0.26 },
-    ],
+    miniScore: {
+      bpm: 144,
+      leadTone: 'square_8bit',
+      reverb: 0.04,
+      bass: [
+        { midi: 48, beat: 0, dur: 0.4, style: 'punch' }, { midi: 55, beat: 0.5, dur: 0.4, style: 'punch' },
+        { midi: 48, beat: 1, dur: 0.4, style: 'punch' }, { midi: 55, beat: 1.5, dur: 0.4, style: 'punch' },
+        { midi: 41, beat: 2, dur: 0.4, style: 'punch' }, { midi: 48, beat: 2.5, dur: 0.4, style: 'punch' },
+        { midi: 43, beat: 3, dur: 0.4, style: 'punch' }, { midi: 50, beat: 3.5, dur: 0.4, style: 'punch' },
+        { midi: 48, beat: 4, dur: 1.2, style: 'punch' },
+      ],
+      lead: [
+        { midi: 76, beat: 0, dur: 0.35 }, { midi: 76, beat: 0.5, dur: 0.35 },
+        { midi: 79, beat: 1.0, dur: 0.35 }, { midi: 84, beat: 1.5, dur: 0.45 },
+        { midi: 81, beat: 2.0, dur: 0.45 }, { midi: 77, beat: 2.5, dur: 0.45 },
+        { midi: 79, beat: 3.0, dur: 0.45 }, { midi: 74, beat: 3.5, dur: 0.45 },
+        { midi: 72, beat: 4.0, dur: 1.2 },
+      ],
+    },
     autoStructure: 'chill_loop',
   },
   {
@@ -274,33 +597,71 @@ export const GENRES: GenreItem[] = [
     group: '電子・舞曲',
     nameZh: '復古電子搖擺爵士',
     nameEn: 'Electro Swing',
-    desc: '1920 年代華麗銅管搖擺爵士結合現代動感舞曲節拍',
+    desc: '1920 年代復古小調搖擺半音旋律配四四拍彈跳低音，像華麗魔術秀',
     promptTag: 'Electro Swing, vintage 1920s brass swing fused with upbeat house beat',
     defaultBpm: 124,
     recommendedInstIds: ['trumpet', 'clarinet', 'alto_sax', 'honky_piano', 'tr909_drums'],
     keywords: ['魔術', '馬戲團', '派對', '搖擺', '復古爵士'],
-    melodyPhrase: [
-      { midi: 62, dur: 0.16 }, { midi: 65, dur: 0.12 }, { midi: 68, dur: 0.16 },
-      { midi: 69, dur: 0.22 }, { midi: 65, dur: 0.14 }, { midi: 62, dur: 0.3 },
-    ],
+    miniScore: {
+      bpm: 126,
+      leadTone: 'bright_synth',
+      reverb: 0.22,
+      chords: [
+        { midis: [57, 62, 65], beat: 0.5, dur: 0.35, articulation: 'staccato' },
+        { midis: [57, 62, 65], beat: 1.5, dur: 0.35, articulation: 'staccato' },
+        { midis: [57, 61, 67], beat: 2.5, dur: 0.35, articulation: 'staccato' },
+        { midis: [57, 62, 65], beat: 3.5, dur: 0.35, articulation: 'staccato' },
+      ],
+      bass: [
+        { midi: 38, beat: 0, dur: 0.45, style: 'punch' },
+        { midi: 45, beat: 1, dur: 0.45, style: 'punch' },
+        { midi: 37, beat: 2, dur: 0.45, style: 'punch' },
+        { midi: 45, beat: 3, dur: 0.45, style: 'punch' },
+        { midi: 38, beat: 4, dur: 1.2, style: 'punch' },
+      ],
+      lead: [
+        { midi: 74, beat: 0, dur: 0.65 }, { midi: 77, beat: 0.67, dur: 0.33 },
+        { midi: 80, beat: 1.0, dur: 0.65 }, { midi: 81, beat: 1.67, dur: 0.33 },
+        { midi: 79, beat: 2.0, dur: 0.5 }, { midi: 77, beat: 2.5, dur: 0.5 },
+        { midi: 76, beat: 3.0, dur: 0.65 }, { midi: 73, beat: 3.67, dur: 0.33 },
+        { midi: 74, beat: 4.0, dur: 1.2 },
+      ],
+    },
     autoStructure: 'electronic_drop',
   },
 
-  // 3. 嘻哈・Phonk・R&B
+  // ================= 3. 嘻哈・Phonk・R&B =================
   {
     id: 'lofi_hiphop',
     group: '嘻哈・Phonk・R&B',
     nameZh: '深夜書房 Lo-Fi 嘻哈',
     nameEn: 'Lo-Fi Chillhop',
-    desc: '讀書工作神曲！溫暖微醺和弦配慵懶搖擺鼓點',
+    desc: '微晃磁帶質感下的爵士二五一和弦（Dm9→G13→Cmaj9），溫柔讀書陪伴感',
     promptTag: 'Lo-Fi Hip Hop, Chillhop study beat, warm dusty relaxed groove',
     defaultBpm: 82,
     recommendedInstIds: ['rhodes_piano', 'felt_piano', 'acoustic_nylon', 'boombap_drums', 'upright_bass'],
     keywords: ['讀書', '工作', '放鬆', '咖啡廳', '深夜', '睡眠', 'lofi'],
-    melodyPhrase: [
-      { midi: 62, dur: 0.28 }, { midi: 65, dur: 0.24 }, { midi: 69, dur: 0.28 },
-      { midi: 72, dur: 0.34 }, { midi: 69, dur: 0.42 },
-    ],
+    miniScore: {
+      bpm: 80,
+      leadTone: 'soft_flute_synth',
+      reverb: 0.35,
+      wobble: true,
+      chords: [
+        { midis: [53, 57, 60, 64], beat: 0, dur: 1.9, articulation: 'comp' },   // Dm9
+        { midis: [53, 56, 59, 64], beat: 2, dur: 1.9, articulation: 'comp' },   // G13b9
+        { midis: [52, 55, 59, 62], beat: 4, dur: 3.4, articulation: 'pad' },    // Cmaj9
+      ],
+      bass: [
+        { midi: 38, beat: 0, dur: 1.9 },
+        { midi: 43, beat: 2, dur: 1.9 },
+        { midi: 36, beat: 4, dur: 3.4 },
+      ],
+      lead: [
+        { midi: 76, beat: 0.33, dur: 0.8 }, { midi: 74, beat: 1.33, dur: 0.6 },
+        { midi: 72, beat: 2.0, dur: 1.1 }, { midi: 69, beat: 3.33, dur: 0.6 },
+        { midi: 71, beat: 4.0, dur: 2.8 },
+      ],
+    },
     autoStructure: 'chill_loop',
   },
   {
@@ -308,15 +669,33 @@ export const GENRES: GenreItem[] = [
     group: '嘻哈・Phonk・R&B',
     nameZh: '90s 街頭經典 Boom-Bap',
     nameEn: '1990s Boom-Bap Hip-Hop',
-    desc: '硬派點頭大鼓小鼓律動，搭配老靈魂樂取樣質感',
+    desc: '老靈魂樂小調和弦切片取樣與點頭低音律動，純粹東岸街頭感',
     promptTag: '1990s Boom-Bap Hip-Hop, dusty sampled soul groove, head-nodding beat',
     defaultBpm: 90,
     recommendedInstIds: ['boombap_drums', 'rhodes_piano', 'upright_bass', 'muted_trumpet'],
     keywords: ['嘻哈', '饒舌', '街頭', '90年代', '老學校'],
-    melodyPhrase: [
-      { midi: 60, dur: 0.22 }, { midi: 63, dur: 0.18 }, { midi: 65, dur: 0.24 },
-      { midi: 63, dur: 0.2 }, { midi: 60, dur: 0.38 },
-    ],
+    miniScore: {
+      bpm: 90,
+      leadTone: 'warm_lead',
+      reverb: 0.24,
+      chords: [
+        { midis: [55, 58, 63], beat: 0, dur: 1.4, articulation: 'comp' },     // Cm7
+        { midis: [56, 60, 63], beat: 2, dur: 1.4, articulation: 'comp' },     // Fm7
+        { midis: [55, 59, 62], beat: 4, dur: 1.8, articulation: 'comp' },     // G7
+      ],
+      bass: [
+        { midi: 36, beat: 0, dur: 0.8, style: 'punch' },
+        { midi: 36, beat: 1.5, dur: 0.4, style: 'punch' },
+        { midi: 41, beat: 2.0, dur: 1.3, style: 'punch' },
+        { midi: 43, beat: 4.0, dur: 1.8, style: 'punch' },
+      ],
+      lead: [
+        { midi: 72, beat: 0, dur: 0.65 }, { midi: 75, beat: 0.67, dur: 0.33 },
+        { midi: 74, beat: 1.0, dur: 0.8 },
+        { midi: 72, beat: 2.0, dur: 0.65 }, { midi: 68, beat: 2.67, dur: 0.8 },
+        { midi: 67, beat: 4.0, dur: 1.8 },
+      ],
+    },
     autoStructure: 'pop_vocal',
   },
   {
@@ -324,15 +703,28 @@ export const GENRES: GenreItem[] = [
     group: '嘻哈・Phonk・R&B',
     nameZh: '現代陷阱音樂 Trap',
     nameEn: 'Modern 808 Trap',
-    desc: '震動胸腔的 808 超重低音與快速滾動的機關槍碎鈸',
+    desc: '深沉 808 超重低音配冰冷詭譎的小二度鐘琴暗黑動機',
     promptTag: 'Modern Trap beat, booming 808 sub-bass, crisp rolling hi-hats',
     defaultBpm: 140,
     recommendedInstIds: ['sub_808', 'trap_drums', 'pluck_synth', 'concert_flute'],
     keywords: ['陷阱', '重低音', '饒舌', '808', '潮流'],
-    melodyPhrase: [
-      { midi: 62, dur: 0.2 }, { midi: 63, dur: 0.2 }, { midi: 69, dur: 0.24 },
-      { midi: 63, dur: 0.2 }, { midi: 62, dur: 0.38 },
-    ],
+    miniScore: {
+      bpm: 138,
+      leadTone: 'bell_glass',
+      reverb: 0.4,
+      bass: [
+        { midi: 38, beat: 0, dur: 2.2, style: 'sub' },
+        { midi: 38, beat: 2.5, dur: 1.2, style: 'sub' },
+        { midi: 34, beat: 4.0, dur: 1.8, style: 'sub' },
+        { midi: 33, beat: 6.0, dur: 1.8, style: 'sub' },
+      ],
+      lead: [
+        { midi: 74, beat: 0, dur: 0.75 }, { midi: 81, beat: 1.0, dur: 0.75 },
+        { midi: 82, beat: 2.0, dur: 1.0 }, { midi: 81, beat: 3.0, dur: 0.75 },
+        { midi: 74, beat: 4.0, dur: 0.75 }, { midi: 77, beat: 5.0, dur: 0.75 },
+        { midi: 76, beat: 6.0, dur: 0.75 }, { midi: 73, beat: 7.0, dur: 0.9 },
+      ],
+    },
     autoStructure: 'pop_vocal',
   },
   {
@@ -340,15 +732,29 @@ export const GENRES: GenreItem[] = [
     group: '嘻哈・Phonk・R&B',
     nameZh: '暗黑甩尾馮克 Drift Phonk',
     nameEn: 'Aggressive Drift Phonk',
-    desc: '賽車短影音招牌！狂暴失真低音與洗腦金屬牛鈴旋律',
+    desc: '極高辨識度的甩尾賽車小調洗腦旋律配狂暴低頻脈動',
     promptTag: 'Aggressive Drift Phonk, distorted 808 bass, metallic cowbell melody',
     defaultBpm: 146,
     recommendedInstIds: ['cowbell_808', 'sub_808', 'trap_drums'],
     keywords: ['賽車', '甩尾', '短影音', '暗黑', '牛鈴', '燃'],
-    melodyPhrase: [
-      { midi: 69, dur: 0.13 }, { midi: 69, dur: 0.13 }, { midi: 72, dur: 0.14 },
-      { midi: 70, dur: 0.14 }, { midi: 69, dur: 0.14 }, { midi: 65, dur: 0.28 },
-    ],
+    miniScore: {
+      bpm: 148,
+      leadTone: 'bright_synth',
+      reverb: 0.2,
+      bass: [
+        { midi: 38, beat: 0, dur: 1.8, style: 'gritty' },
+        { midi: 38, beat: 2, dur: 1.8, style: 'gritty' },
+        { midi: 34, beat: 4, dur: 1.8, style: 'gritty' },
+        { midi: 33, beat: 6, dur: 1.8, style: 'gritty' },
+      ],
+      lead: [
+        { midi: 74, beat: 0, dur: 0.45 }, { midi: 74, beat: 0.5, dur: 0.45 },
+        { midi: 77, beat: 1.0, dur: 0.45 }, { midi: 74, beat: 1.5, dur: 0.45 },
+        { midi: 81, beat: 2.0, dur: 0.7 }, { midi: 80, beat: 2.75, dur: 0.7 },
+        { midi: 79, beat: 4.0, dur: 0.45 }, { midi: 77, beat: 4.5, dur: 0.45 },
+        { midi: 76, beat: 5.0, dur: 0.8 }, { midi: 74, beat: 6.0, dur: 1.6 },
+      ],
+    },
     autoStructure: 'electronic_drop',
   },
   {
@@ -356,15 +762,33 @@ export const GENRES: GenreItem[] = [
     group: '嘻哈・Phonk・R&B',
     nameZh: '絲滑當代 R&B',
     nameEn: 'Contemporary R&B / Slow Jam',
-    desc: '性感絲滑、注重呼吸感與浪漫深夜氛圍',
+    desc: '深夜浪漫九和弦（Em9→A13→Dmaj9）搭配如人聲轉音般的絲滑旋律',
     promptTag: 'Contemporary R&B, silky slow jam, lush nocturnal romance',
     defaultBpm: 78,
     recommendedInstIds: ['rhodes_piano', 'sub_808', 'clean_electric', 'analog_pad'],
     keywords: ['浪漫', '性感', '深夜', '絲滑', '轉音'],
-    melodyPhrase: [
-      { midi: 64, dur: 0.24 }, { midi: 67, dur: 0.22 }, { midi: 69, dur: 0.2 },
-      { midi: 71, dur: 0.3 }, { midi: 67, dur: 0.42 },
-    ],
+    miniScore: {
+      bpm: 76,
+      leadTone: 'warm_lead',
+      reverb: 0.42,
+      chords: [
+        { midis: [55, 59, 62, 66], beat: 0, dur: 2.4, articulation: 'pad' },  // Em9
+        { midis: [55, 57, 61, 66], beat: 2.5, dur: 2.4, articulation: 'pad' }, // A13
+        { midis: [54, 57, 61, 64], beat: 5.0, dur: 2.8, articulation: 'pad' }, // Dmaj9
+      ],
+      bass: [
+        { midi: 40, beat: 0, dur: 2.4, style: 'sub' },
+        { midi: 45, beat: 2.5, dur: 2.4, style: 'sub' },
+        { midi: 38, beat: 5.0, dur: 2.8, style: 'sub' },
+      ],
+      lead: [
+        { midi: 74, beat: 0.25, dur: 0.75, glideTo: 78 },
+        { midi: 76, beat: 1.25, dur: 1.0 },
+        { midi: 73, beat: 2.75, dur: 0.6 }, { midi: 74, beat: 3.4, dur: 0.5 },
+        { midi: 71, beat: 4.0, dur: 0.9 },
+        { midi: 69, beat: 5.0, dur: 2.5, vibrato: true },
+      ],
+    },
     autoStructure: 'pop_vocal',
   },
   {
@@ -372,33 +796,66 @@ export const GENRES: GenreItem[] = [
     group: '嘻哈・Phonk・R&B',
     nameZh: '溫暖新靈魂樂 Neo-Soul',
     nameEn: 'Neo-Soul',
-    desc: '充滿爵士和弦厚度與手工真樂器溫度的慵懶律動',
+    desc: '半音平行滑動的爵士靈魂九和弦（Ebmaj9→Dm9→Cm9），滿滿高級鬆弛感',
     promptTag: 'Neo-Soul, warm organic pocket groove, rich jazz-inflected chords',
     defaultBpm: 86,
     recommendedInstIds: ['rhodes_piano', 'wurlitzer', 'finger_bass', 'clean_electric', 'brushed_drums'],
     keywords: ['靈魂', '質感', '咖啡', '爵士感', '溫暖'],
-    melodyPhrase: [
-      { midi: 60, dur: 0.24 }, { midi: 64, dur: 0.22 }, { midi: 67, dur: 0.22 },
-      { midi: 71, dur: 0.26 }, { midi: 69, dur: 0.4 },
-    ],
+    miniScore: {
+      bpm: 84,
+      leadTone: 'warm_lead',
+      reverb: 0.34,
+      chords: [
+        { midis: [58, 62, 65, 69], beat: 0, dur: 1.8, articulation: 'comp' },
+        { midis: [57, 60, 64, 67], beat: 2, dur: 1.8, articulation: 'comp' },
+        { midis: [55, 58, 62, 65], beat: 4, dur: 3.2, articulation: 'pad' },
+      ],
+      bass: [
+        { midi: 39, beat: 0, dur: 1.8 },
+        { midi: 38, beat: 2, dur: 1.8 },
+        { midi: 36, beat: 4, dur: 3.2 },
+      ],
+      lead: [
+        { midi: 77, beat: 0.25, dur: 0.75 }, { midi: 74, beat: 1.1, dur: 0.75 },
+        { midi: 76, beat: 2.25, dur: 0.75 }, { midi: 72, beat: 3.1, dur: 0.75 },
+        { midi: 74, beat: 4.0, dur: 2.8, vibrato: true },
+      ],
+    },
     autoStructure: 'jazz_acoustic',
   },
 
-  // 4. 搖滾・獨立・金屬
+  // ================= 4. 搖滾・獨立・金屬 =================
   {
     id: 'indie_pop',
     group: '搖滾・獨立・金屬',
     nameZh: '清新獨立／臥室流行',
     nameEn: 'Indie Pop / Bedroom Pop',
-    desc: '親切溫暖、水波清亮電吉他與復古合成器的私密日常感',
+    desc: '陽光又帶點青春鄉愁的大七和弦（Cmaj7→Am7→Fmaj7→G）與輕快旋律',
     promptTag: 'Indie Pop, Bedroom Pop, warm nostalgic jangle and intimate charm',
     defaultBpm: 112,
     recommendedInstIds: ['clean_electric', 'analog_pad', 'finger_bass', 'acoustic_drums'],
     keywords: ['獨立', '小清新', '日常', 'Vlog', '青春', '文青'],
-    melodyPhrase: [
-      { midi: 64, dur: 0.18 }, { midi: 67, dur: 0.18 }, { midi: 69, dur: 0.24 },
-      { midi: 67, dur: 0.18 }, { midi: 64, dur: 0.18 }, { midi: 60, dur: 0.34 },
-    ],
+    miniScore: {
+      bpm: 114,
+      leadTone: 'warm_lead',
+      reverb: 0.32,
+      chords: [
+        { midis: [60, 64, 67, 71], beat: 0, dur: 1.8, articulation: 'comp' },
+        { midis: [57, 60, 64, 67], beat: 2, dur: 1.8, articulation: 'comp' },
+        { midis: [53, 57, 60, 64], beat: 4, dur: 1.8, articulation: 'comp' },
+        { midis: [55, 59, 62, 67], beat: 6, dur: 1.8, articulation: 'comp' },
+      ],
+      bass: [
+        { midi: 48, beat: 0, dur: 1.8 }, { midi: 45, beat: 2, dur: 1.8 },
+        { midi: 41, beat: 4, dur: 1.8 }, { midi: 43, beat: 6, dur: 1.8 },
+      ],
+      lead: [
+        { midi: 76, beat: 0, dur: 0.75 }, { midi: 79, beat: 0.75, dur: 0.75 },
+        { midi: 76, beat: 2.0, dur: 1.2 },
+        { midi: 77, beat: 4.0, dur: 0.75 }, { midi: 76, beat: 4.75, dur: 0.75 },
+        { midi: 74, beat: 6.0, dur: 1.7 },
+      ],
+    },
     autoStructure: 'pop_vocal',
   },
   {
@@ -406,14 +863,31 @@ export const GENRES: GenreItem[] = [
     group: '搖滾・獨立・金屬',
     nameZh: '夢幻流行／瞪鞋音牆',
     nameEn: 'Dream Pop / Shoegaze',
-    desc: '浸泡在大量殘響中的柔焦吉他音牆，溫柔又迷濛',
+    desc: '巨量殘響緩慢湧現的和聲海（Emaj9→Asus2 Swell），旋律像融在雲霧裡',
     promptTag: 'Dream Pop, Shoegaze, shimmering reverb-drenched wall of sound',
     defaultBpm: 96,
     recommendedInstIds: ['shoegaze_guitar', 'analog_pad', 'finger_bass', 'acoustic_drums'],
     keywords: ['夢幻', '迷濛', '瞪鞋', '音牆', '空靈', '文青'],
-    melodyPhrase: [
-      { midi: 64, dur: 0.32 }, { midi: 71, dur: 0.34 }, { midi: 69, dur: 0.32 }, { midi: 67, dur: 0.48 },
-    ],
+    miniScore: {
+      bpm: 88,
+      leadTone: 'soft_flute_synth',
+      reverb: 0.72,
+      wobble: true,
+      chords: [
+        { midis: [52, 59, 63, 66], beat: 0, dur: 3.8, articulation: 'swell' },
+        { midis: [57, 61, 64, 68], beat: 4, dur: 4.0, articulation: 'swell' },
+      ],
+      bass: [
+        { midi: 40, beat: 0, dur: 3.8 },
+        { midi: 45, beat: 4, dur: 4.0 },
+      ],
+      lead: [
+        { midi: 75, beat: 0.5, dur: 1.6, glideTo: 76 },
+        { midi: 71, beat: 2.2, dur: 1.6 },
+        { midi: 73, beat: 4.5, dur: 1.5, glideTo: 76 },
+        { midi: 71, beat: 6.2, dur: 2.0, vibrato: true },
+      ],
+    },
     autoStructure: 'rock_anthem',
   },
   {
@@ -421,15 +895,35 @@ export const GENRES: GenreItem[] = [
     group: '搖滾・獨立・金屬',
     nameZh: '壯闊後搖滾 Post-Rock',
     nameEn: 'Atmospheric Post-Rock',
-    desc: '從極安靜的清亮吉他點滴累積，最後炸裂成催淚壯闊音牆',
+    desc: '高音連續重複點滴迴響動機，底下低音和弦（Em→C→G→D）一步步推向壯闊星空',
     promptTag: 'Atmospheric Post-Rock, quiet echoing build-up to massive emotional crescendo',
     defaultBpm: 100,
     recommendedInstIds: ['shoegaze_guitar', 'clean_electric', 'felt_piano', 'solo_cello', 'acoustic_drums'],
     keywords: ['後搖', '漸強', '爆發', '壯闊', '純音樂', '星空'],
-    melodyPhrase: [
-      { midi: 64, dur: 0.22 }, { midi: 67, dur: 0.22 }, { midi: 71, dur: 0.22 },
-      { midi: 76, dur: 0.34 }, { midi: 74, dur: 0.45 },
-    ],
+    miniScore: {
+      bpm: 104,
+      leadTone: 'bell_glass',
+      reverb: 0.65,
+      chords: [
+        { midis: [52, 55, 59], beat: 0, dur: 1.9, articulation: 'swell' },
+        { midis: [48, 55, 60], beat: 2, dur: 1.9, articulation: 'swell' },
+        { midis: [55, 59, 62], beat: 4, dur: 1.9, articulation: 'swell' },
+        { midis: [54, 57, 62], beat: 6, dur: 2.2, articulation: 'swell' },
+      ],
+      bass: [
+        { midi: 40, beat: 0, dur: 1.9 }, { midi: 36, beat: 2, dur: 1.9 },
+        { midi: 43, beat: 4, dur: 1.9 }, { midi: 38, beat: 6, dur: 2.2 },
+      ],
+      lead: [
+        { midi: 76, beat: 0, dur: 0.45 }, { midi: 71, beat: 0.5, dur: 0.45 },
+        { midi: 76, beat: 1.0, dur: 0.45 }, { midi: 71, beat: 1.5, dur: 0.45 },
+        { midi: 79, beat: 2.0, dur: 0.45 }, { midi: 71, beat: 2.5, dur: 0.45 },
+        { midi: 79, beat: 3.0, dur: 0.45 }, { midi: 71, beat: 3.5, dur: 0.45 },
+        { midi: 83, beat: 4.0, dur: 0.45 }, { midi: 74, beat: 4.5, dur: 0.45 },
+        { midi: 83, beat: 5.0, dur: 0.45 }, { midi: 74, beat: 5.5, dur: 0.45 },
+        { midi: 81, beat: 6.0, dur: 2.0 },
+      ],
+    },
     autoStructure: 'cinematic_build',
   },
   {
@@ -437,15 +931,33 @@ export const GENRES: GenreItem[] = [
     group: '搖滾・獨立・金屬',
     nameZh: '清新數字搖滾 Math Rock',
     nameEn: 'Midwest / Japanese Math Rock',
-    desc: '靈巧跳躍的雙手點弦清音電吉他與精巧變拍律動',
+    desc: '高音大跨度清亮跳躍點弦琶音配奇數切分感，像精密靈巧的音樂齒輪',
     promptTag: 'Japanese Math Rock, intricate clean guitar tapping, bright angular rhythm',
     defaultBpm: 128,
     recommendedInstIds: ['clean_electric', 'finger_bass', 'acoustic_drums'],
     keywords: ['數搖', '點弦', '清新', '複雜節奏', '日系搖滾'],
-    melodyPhrase: [
-      { midi: 64, dur: 0.13 }, { midi: 71, dur: 0.13 }, { midi: 69, dur: 0.13 },
-      { midi: 76, dur: 0.13 }, { midi: 74, dur: 0.13 }, { midi: 67, dur: 0.16 }, { midi: 72, dur: 0.26 },
-    ],
+    miniScore: {
+      bpm: 132,
+      leadTone: 'bell_glass',
+      reverb: 0.25,
+      chords: [
+        { midis: [53, 57, 60, 64], beat: 0, dur: 2.4, articulation: 'comp' },
+        { midis: [55, 59, 62, 67], beat: 2.5, dur: 2.4, articulation: 'comp' },
+      ],
+      bass: [
+        { midi: 41, beat: 0, dur: 1.4, style: 'punch' },
+        { midi: 45, beat: 1.5, dur: 0.9, style: 'punch' },
+        { midi: 43, beat: 2.5, dur: 1.4, style: 'punch' },
+        { midi: 48, beat: 4.0, dur: 1.2, style: 'punch' },
+      ],
+      lead: [
+        { midi: 72, beat: 0, dur: 0.45 }, { midi: 79, beat: 0.5, dur: 0.45 },
+        { midi: 76, beat: 1.0, dur: 0.45 }, { midi: 84, beat: 1.5, dur: 0.45 },
+        { midi: 81, beat: 2.0, dur: 0.45 }, { midi: 74, beat: 2.5, dur: 0.45 },
+        { midi: 79, beat: 3.0, dur: 0.45 }, { midi: 83, beat: 3.5, dur: 0.45 },
+        { midi: 76, beat: 4.0, dur: 1.2 },
+      ],
+    },
     autoStructure: 'rock_anthem',
   },
   {
@@ -453,15 +965,30 @@ export const GENRES: GenreItem[] = [
     group: '搖滾・獨立・金屬',
     nameZh: '藍調／經典硬漢搖滾',
     nameEn: 'Blues Rock / Classic Rock',
-    desc: '老派真空管微破音電吉他推弦哭腔與紮實樂團律動',
+    desc: '經典 12 小節藍調 Boogie 搖擺伴奏＋帶藍調音推弦（Blue-note Bend）的靈魂樂句',
     promptTag: 'Blues Rock, Classic Rock, soulful tube-overdriven guitar and raw groove',
     defaultBpm: 98,
     recommendedInstIds: ['overdrive_guitar', 'hammond_organ', 'harmonica', 'pick_bass', 'acoustic_drums'],
     keywords: ['藍調', '老搖滾', '公路', '硬漢', '吉他獨奏'],
-    melodyPhrase: [
-      { midi: 57, dur: 0.2 }, { midi: 60, dur: 0.2 }, { midi: 62, dur: 0.16 },
-      { midi: 63, dur: 0.14 }, { midi: 62, dur: 0.2 }, { midi: 60, dur: 0.18 }, { midi: 57, dur: 0.38 },
-    ],
+    miniScore: {
+      bpm: 102,
+      leadTone: 'bright_synth',
+      reverb: 0.25,
+      bass: [
+        { midi: 45, beat: 0, dur: 0.6, style: 'punch' }, { midi: 52, beat: 0.67, dur: 0.33, style: 'punch' },
+        { midi: 45, beat: 1, dur: 0.6, style: 'punch' }, { midi: 54, beat: 1.67, dur: 0.33, style: 'punch' },
+        { midi: 45, beat: 2, dur: 0.6, style: 'punch' }, { midi: 55, beat: 2.67, dur: 0.33, style: 'punch' },
+        { midi: 45, beat: 3, dur: 0.6, style: 'punch' }, { midi: 54, beat: 3.67, dur: 0.33, style: 'punch' },
+        { midi: 50, beat: 4, dur: 1.5, style: 'punch' },
+      ],
+      lead: [
+        { midi: 69, beat: 0, dur: 0.65 }, { midi: 72, beat: 0.67, dur: 0.33 },
+        { midi: 74, beat: 1.0, dur: 0.9, glideTo: 75 }, // Blue-note bend!
+        { midi: 74, beat: 2.0, dur: 0.65 }, { midi: 72, beat: 2.67, dur: 0.33 },
+        { midi: 69, beat: 3.0, dur: 0.65 }, { midi: 67, beat: 3.67, dur: 0.33 },
+        { midi: 69, beat: 4.0, dur: 1.6, vibrato: true },
+      ],
+    },
     autoStructure: 'rock_anthem',
   },
   {
@@ -469,15 +996,32 @@ export const GENRES: GenreItem[] = [
     group: '搖滾・獨立・金屬',
     nameZh: '冷冽後龐克／暗潮',
     nameEn: 'Post-Punk / Darkwave',
-    desc: '低沉疾走的貝斯線主導旋律，疏離冷酷的地下氣質',
+    desc: '低沉連續八分音符疾走貝斯主導整首曲子，冷酷疏離的地下午夜感',
     promptTag: '1980s Post-Punk, Darkwave, driving chorus bassline and cold nocturnal mood',
     defaultBpm: 134,
     recommendedInstIds: ['pick_bass', 'clean_electric', 'tr909_drums', 'analog_pad'],
     keywords: ['冷酷', '疏離', '地下', '暗潮', '貝斯'],
-    melodyPhrase: [
-      { midi: 45, dur: 0.14 }, { midi: 45, dur: 0.14 }, { midi: 48, dur: 0.14 },
-      { midi: 52, dur: 0.18 }, { midi: 50, dur: 0.16 }, { midi: 48, dur: 0.28 },
-    ],
+    miniScore: {
+      bpm: 138,
+      leadTone: 'dark_tension',
+      reverb: 0.38,
+      chords: [
+        { midis: [57, 60, 64], beat: 0, dur: 3.8, articulation: 'pad' },
+        { midis: [53, 57, 60], beat: 4, dur: 3.8, articulation: 'pad' },
+      ],
+      bass: [
+        { midi: 45, beat: 0, dur: 0.42, style: 'gritty' }, { midi: 45, beat: 0.5, dur: 0.42, style: 'gritty' },
+        { midi: 45, beat: 1, dur: 0.42, style: 'gritty' }, { midi: 45, beat: 1.5, dur: 0.42, style: 'gritty' },
+        { midi: 48, beat: 2, dur: 0.42, style: 'gritty' }, { midi: 48, beat: 2.5, dur: 0.42, style: 'gritty' },
+        { midi: 43, beat: 3, dur: 0.42, style: 'gritty' }, { midi: 43, beat: 3.5, dur: 0.42, style: 'gritty' },
+        { midi: 41, beat: 4, dur: 0.42, style: 'gritty' }, { midi: 41, beat: 4.5, dur: 0.42, style: 'gritty' },
+        { midi: 41, beat: 5, dur: 0.42, style: 'gritty' }, { midi: 40, beat: 5.5, dur: 1.5, style: 'gritty' },
+      ],
+      lead: [
+        { midi: 76, beat: 0, dur: 1.5 }, { midi: 72, beat: 2.0, dur: 1.5 },
+        { midi: 74, beat: 4.0, dur: 1.5 }, { midi: 71, beat: 5.5, dur: 1.8 },
+      ],
+    },
     autoStructure: 'rock_anthem',
   },
   {
@@ -485,33 +1029,71 @@ export const GENRES: GenreItem[] = [
     group: '搖滾・獨立・金屬',
     nameZh: '史詩交響重金屬',
     nameEn: 'Symphonic / Heavy Metal',
-    desc: '猛烈重金屬破音吉他結合交響弦樂與歌劇合唱氣勢',
+    desc: '戰馬奔騰低音頓點搭配歌德和聲小音階（Harmonic Minor）魔王戰旋律',
     promptTag: 'Symphonic Heavy Metal, aggressive high-gain guitars with epic orchestral choir',
     defaultBpm: 148,
     recommendedInstIds: ['distortion_guitar', 'orchestral_strings', 'pipe_organ', 'pick_bass', 'acoustic_drums'],
     keywords: ['重金屬', '魔王戰', '史詩', '狂暴', '哥德'],
-    melodyPhrase: [
-      { midi: 50, dur: 0.14 }, { midi: 53, dur: 0.14 }, { midi: 57, dur: 0.18 },
-      { midi: 58, dur: 0.18 }, { midi: 57, dur: 0.14 }, { midi: 50, dur: 0.34 },
-    ],
+    miniScore: {
+      bpm: 150,
+      leadTone: 'dark_tension',
+      reverb: 0.35,
+      chords: [
+        { midis: [50, 57, 62], beat: 0, dur: 1.9, articulation: 'comp' },
+        { midis: [46, 53, 58], beat: 2, dur: 1.9, articulation: 'comp' },
+        { midis: [43, 50, 55], beat: 4, dur: 1.9, articulation: 'comp' },
+        { midis: [45, 52, 61], beat: 6, dur: 2.0, articulation: 'comp' }, // A7
+      ],
+      bass: [
+        { midi: 38, beat: 0, dur: 0.4, style: 'gritty' }, { midi: 38, beat: 0.5, dur: 0.4, style: 'gritty' },
+        { midi: 38, beat: 1, dur: 0.8, style: 'gritty' },
+        { midi: 34, beat: 2, dur: 1.8, style: 'gritty' },
+        { midi: 31, beat: 4, dur: 1.8, style: 'gritty' },
+        { midi: 33, beat: 6, dur: 2.0, style: 'gritty' },
+      ],
+      lead: [
+        { midi: 74, beat: 0, dur: 0.5 }, { midi: 77, beat: 0.5, dur: 0.5 }, { midi: 81, beat: 1.0, dur: 1.0 },
+        { midi: 82, beat: 2.0, dur: 1.0 }, { midi: 79, beat: 3.0, dur: 1.0 },
+        { midi: 77, beat: 4.0, dur: 0.75 }, { midi: 76, beat: 4.75, dur: 0.75 }, { midi: 74, beat: 5.5, dur: 0.5 },
+        { midi: 73, beat: 6.0, dur: 2.0, vibrato: true }, // Harmonic minor C#5!
+      ],
+    },
     autoStructure: 'rock_anthem',
   },
 
-  // 5. 爵士・放克・拉丁
+  // ================= 5. 爵士・放克・拉丁 =================
   {
     id: 'bossa_nova',
     group: '爵士・放克・拉丁',
     nameZh: '午後海風巴薩諾瓦',
     nameEn: 'Brazilian Bossa Nova',
-    desc: '尼龍木吉他輕巧切分音與海灘午後咖啡館的慵懶優雅',
+    desc: '巴西切分和弦伴奏（Dm9→G13）＋根音五音交替低音與海風搖擺旋律',
     promptTag: 'Brazilian Bossa Nova, breezy syncopated nylon guitar and intimate cafe charm',
     defaultBpm: 110,
     recommendedInstIds: ['acoustic_nylon', 'upright_bass', 'brushed_drums', 'concert_flute', 'rhodes_piano'],
     keywords: ['咖啡廳', '午後', '海灘', '巴西', '慵懶', '木吉他'],
-    melodyPhrase: [
-      { midi: 64, dur: 0.22 }, { midi: 67, dur: 0.16 }, { midi: 69, dur: 0.26 },
-      { midi: 66, dur: 0.2 }, { midi: 64, dur: 0.36 },
-    ],
+    miniScore: {
+      bpm: 116,
+      leadTone: 'soft_flute_synth',
+      reverb: 0.3,
+      chords: [
+        { midis: [57, 60, 64], beat: 0, dur: 0.9, articulation: 'staccato' },
+        { midis: [57, 60, 64], beat: 1.5, dur: 0.9, articulation: 'staccato' },
+        { midis: [57, 60, 64], beat: 3.0, dur: 0.8, articulation: 'staccato' },
+        { midis: [56, 59, 64], beat: 4.5, dur: 0.9, articulation: 'staccato' },
+        { midis: [56, 59, 64], beat: 6.0, dur: 1.4, articulation: 'comp' },
+      ],
+      bass: [
+        { midi: 38, beat: 0, dur: 1.4 }, { midi: 45, beat: 2.0, dur: 1.4 },
+        { midi: 43, beat: 4, dur: 1.4 }, { midi: 38, beat: 6.0, dur: 1.4 },
+      ],
+      lead: [
+        { midi: 76, beat: 0, dur: 1.4 }, { midi: 76, beat: 1.5, dur: 0.5 },
+        { midi: 74, beat: 2.0, dur: 0.5 }, { midi: 76, beat: 2.5, dur: 1.2 },
+        { midi: 74, beat: 4.0, dur: 1.0 }, { midi: 72, beat: 5.0, dur: 0.5 },
+        { midi: 71, beat: 5.5, dur: 2.0, vibrato: true },
+      ],
+    },
     autoStructure: 'jazz_acoustic',
   },
   {
@@ -519,15 +1101,32 @@ export const GENRES: GenreItem[] = [
     group: '爵士・放克・拉丁',
     nameZh: '深夜酒吧酷派爵士',
     nameEn: 'Late-Night Cool Lounge Jazz',
-    desc: '弱音小號或煙燻薩克斯風、漫步低音提琴與溫柔刷鼓',
+    desc: '一步一拍的爵士漫步低音（Walking Bass）搭配微醺煙燻搖擺旋律',
     promptTag: 'Late-night Cool Jazz, smoky lounge trio, sophisticated walking bass and brushes',
     defaultBpm: 76,
     recommendedInstIds: ['muted_trumpet', 'tenor_sax', 'grand_piano', 'upright_bass', 'brushed_drums', 'vibraphone'],
     keywords: ['爵士', '酒吧', '威士忌', '深夜', '成熟', '微醺'],
-    melodyPhrase: [
-      { midi: 60, dur: 0.28 }, { midi: 63, dur: 0.22 }, { midi: 67, dur: 0.26 },
-      { midi: 70, dur: 0.24 }, { midi: 69, dur: 0.42 },
-    ],
+    miniScore: {
+      bpm: 88,
+      leadTone: 'warm_lead',
+      reverb: 0.35,
+      chords: [
+        { midis: [55, 58, 62, 65], beat: 0, dur: 2.4, articulation: 'pad' },     // Cm9
+        { midis: [56, 60, 63, 67], beat: 3.0, dur: 2.2, articulation: 'comp' },  // Fm9
+        { midis: [55, 59, 63, 68], beat: 5.5, dur: 2.4, articulation: 'pad' },   // G7alt
+      ],
+      bass: [
+        { midi: 36, beat: 0, dur: 0.9 }, { midi: 39, beat: 1, dur: 0.9 },
+        { midi: 40, beat: 2, dur: 0.9 }, { midi: 41, beat: 3, dur: 0.9 },
+        { midi: 42, beat: 4, dur: 0.9 }, { midi: 43, beat: 5, dur: 2.6 },
+      ],
+      lead: [
+        { midi: 74, beat: 0.33, dur: 1.1 }, { midi: 75, beat: 1.67, dur: 0.33 },
+        { midi: 72, beat: 2.0, dur: 0.9 },
+        { midi: 77, beat: 3.33, dur: 0.9 }, { midi: 75, beat: 4.5, dur: 0.8 },
+        { midi: 71, beat: 5.5, dur: 2.2, vibrato: true },
+      ],
+    },
     autoStructure: 'jazz_acoustic',
   },
   {
@@ -535,15 +1134,36 @@ export const GENRES: GenreItem[] = [
     group: '爵士・放克・拉丁',
     nameZh: '閃亮舞池迪斯可放克',
     nameEn: 'Disco Funk',
-    desc: '超彈跳切分貝斯、清脆刷弦吉他與華麗銅管齊奏，一聽就想跳舞',
+    desc: '經典高低八度彈跳迪斯可貝斯＋清脆切分和弦，身體忍不住跟著晃',
     promptTag: '1970s Disco Funk, infectious syncopated groove, tight brass and funky rhythm',
     defaultBpm: 116,
     recommendedInstIds: ['slap_bass', 'clean_electric', 'clavinet', 'brass_section', 'acoustic_drums'],
     keywords: ['跳舞', '派對', '放克', '迪斯可', '歡樂', '律動'],
-    melodyPhrase: [
-      { midi: 60, dur: 0.14 }, { midi: 60, dur: 0.14 }, { midi: 63, dur: 0.16 },
-      { midi: 65, dur: 0.16 }, { midi: 67, dur: 0.28 },
-    ],
+    miniScore: {
+      bpm: 118,
+      leadTone: 'bright_synth',
+      reverb: 0.24,
+      chords: [
+        { midis: [60, 63, 67], beat: 0.5, dur: 0.35, articulation: 'staccato' },
+        { midis: [60, 63, 67], beat: 1.75, dur: 0.45, articulation: 'staccato' },
+        { midis: [60, 65, 69], beat: 4.5, dur: 0.35, articulation: 'staccato' },
+        { midis: [60, 65, 69], beat: 5.75, dur: 0.45, articulation: 'staccato' },
+      ],
+      bass: [
+        { midi: 36, beat: 0, dur: 0.42, style: 'punch' }, { midi: 48, beat: 0.5, dur: 0.42, style: 'punch' },
+        { midi: 36, beat: 1, dur: 0.42, style: 'punch' }, { midi: 48, beat: 1.5, dur: 0.42, style: 'punch' },
+        { midi: 34, beat: 2, dur: 0.42, style: 'punch' }, { midi: 46, beat: 2.5, dur: 0.42, style: 'punch' },
+        { midi: 36, beat: 3, dur: 0.9, style: 'punch' },
+        { midi: 41, beat: 4, dur: 0.42, style: 'punch' }, { midi: 53, beat: 4.5, dur: 0.42, style: 'punch' },
+        { midi: 43, beat: 5, dur: 1.5, style: 'punch' },
+      ],
+      lead: [
+        { midi: 72, beat: 0, dur: 0.5 }, { midi: 75, beat: 0.5, dur: 0.5 },
+        { midi: 79, beat: 1.25, dur: 0.75 }, { midi: 77, beat: 2.25, dur: 0.75 },
+        { midi: 75, beat: 3.0, dur: 0.8 },
+        { midi: 77, beat: 4.0, dur: 0.75 }, { midi: 79, beat: 5.0, dur: 1.5 },
+      ],
+    },
     autoStructure: 'pop_vocal',
   },
   {
@@ -551,33 +1171,72 @@ export const GENRES: GenreItem[] = [
     group: '爵士・放克・拉丁',
     nameZh: '歐陸手風琴／激情探戈',
     nameEn: 'Argentine Tango / Parisian Waltz',
-    desc: '手風琴與獨奏小提琴交織的異國街頭浪漫與戲劇張力',
+    desc: '頓挫鮮明的阿根廷探戈 Habanera 斷奏節拍與濃烈半音戲劇旋律',
     promptTag: 'Passionate Tango & European cafe waltz, expressive accordion and violin',
     defaultBpm: 106,
     recommendedInstIds: ['accordion', 'bandoneon', 'solo_violin', 'upright_bass', 'acoustic_nylon'],
     keywords: ['巴黎', '法國', '探戈', '歐洲', '咖啡館', '浪漫'],
-    melodyPhrase: [
-      { midi: 57, dur: 0.2 }, { midi: 60, dur: 0.2 }, { midi: 64, dur: 0.2 },
-      { midi: 65, dur: 0.26 }, { midi: 64, dur: 0.36 },
-    ],
+    miniScore: {
+      bpm: 112,
+      leadTone: 'warm_lead',
+      reverb: 0.28,
+      chords: [
+        { midis: [57, 60, 64], beat: 0, dur: 0.45, articulation: 'staccato' },
+        { midis: [57, 60, 64], beat: 1.5, dur: 0.35, articulation: 'staccato' },
+        { midis: [57, 60, 64], beat: 2.0, dur: 0.45, articulation: 'staccato' },
+        { midis: [56, 59, 64], beat: 3.0, dur: 0.45, articulation: 'staccato' },
+        { midis: [57, 60, 64], beat: 4.0, dur: 1.8, articulation: 'comp' },
+      ],
+      bass: [
+        { midi: 45, beat: 0, dur: 0.8, style: 'punch' },
+        { midi: 40, beat: 1.5, dur: 0.4, style: 'punch' },
+        { midi: 45, beat: 2.0, dur: 0.8, style: 'punch' },
+        { midi: 40, beat: 3.0, dur: 0.8, style: 'punch' },
+        { midi: 45, beat: 4.0, dur: 1.8, style: 'punch' },
+      ],
+      lead: [
+        { midi: 76, beat: 0, dur: 0.75 }, { midi: 77, beat: 0.75, dur: 0.75 },
+        { midi: 76, beat: 1.5, dur: 0.5 }, { midi: 75, beat: 2.0, dur: 0.5 },
+        { midi: 76, beat: 2.5, dur: 0.5 }, { midi: 84, beat: 3.0, dur: 1.0 },
+        { midi: 83, beat: 4.0, dur: 0.5 }, { midi: 81, beat: 4.5, dur: 1.6, vibrato: true },
+      ],
+    },
     autoStructure: 'jazz_acoustic',
   },
 
-  // 6. 民謠・古典・電影配樂
+  // ================= 6. 民謠・古典・電影配樂 =================
   {
     id: 'indie_folk',
     group: '民謠・古典・電影配樂',
     nameZh: '溫暖獨立木吉他民謠',
     nameEn: 'Indie Acoustic Folk',
-    desc: '貼耳的木吉他指彈與質樸琴聲，像在營火旁輕聲說故事',
+    desc: '自然純樸的大調營火和弦（C→Fadd9→C→G）與真摯敘事旋律',
     promptTag: 'Intimate Indie Folk, acoustic singer-songwriter, warm organic storytelling',
     defaultBpm: 86,
     recommendedInstIds: ['acoustic_steel', 'acoustic_nylon', 'solo_cello', 'harmonica', 'cajon'],
     keywords: ['民謠', '木吉他', '旅行', '營火', '溫暖', '大自然'],
-    melodyPhrase: [
-      { midi: 60, dur: 0.22 }, { midi: 64, dur: 0.22 }, { midi: 67, dur: 0.26 },
-      { midi: 69, dur: 0.22 }, { midi: 67, dur: 0.4 },
-    ],
+    miniScore: {
+      bpm: 92,
+      leadTone: 'warm_lead',
+      reverb: 0.28,
+      chords: [
+        { midis: [55, 60, 64], beat: 0, dur: 1.9, articulation: 'comp' },
+        { midis: [53, 57, 62, 64], beat: 2, dur: 1.9, articulation: 'comp' },
+        { midis: [55, 60, 64], beat: 4, dur: 1.9, articulation: 'comp' },
+        { midis: [55, 59, 62], beat: 6, dur: 2.0, articulation: 'comp' },
+      ],
+      bass: [
+        { midi: 48, beat: 0, dur: 1.9 }, { midi: 41, beat: 2, dur: 1.9 },
+        { midi: 48, beat: 4, dur: 1.9 }, { midi: 43, beat: 6, dur: 2.0 },
+      ],
+      lead: [
+        { midi: 64, beat: 0, dur: 0.5 }, { midi: 67, beat: 0.5, dur: 0.5 },
+        { midi: 72, beat: 1.0, dur: 1.0 },
+        { midi: 74, beat: 2.0, dur: 1.0 }, { midi: 72, beat: 3.0, dur: 0.9 },
+        { midi: 76, beat: 4.0, dur: 1.0 }, { midi: 72, beat: 5.0, dur: 0.9 },
+        { midi: 74, beat: 6.0, dur: 2.0 },
+      ],
+    },
     autoStructure: 'pop_vocal',
   },
   {
@@ -585,15 +1244,34 @@ export const GENRES: GenreItem[] = [
     group: '民謠・古典・電影配樂',
     nameZh: '塞爾特精靈奇幻民謠',
     nameEn: 'Celtic Fantasy Folk',
-    desc: '愛爾蘭風笛、豎琴與民謠提琴，一秒走進奇幻森林與酒館',
+    desc: '持續五度低音共鳴（Drone）上的愛爾蘭三連音舞曲旋律，滿滿精靈酒館感',
     promptTag: 'Celtic Fantasy Folk, highland pipes, harp and lively tavern fiddle',
     defaultBpm: 108,
     recommendedInstIds: ['tin_whistle', 'bagpipe', 'concert_harp', 'fiddle', 'mandolin', 'djembe'],
     keywords: ['精靈', '魔戒', '中世紀', '酒館', '奇幻', '森林', '愛爾蘭'],
-    melodyPhrase: [
-      { midi: 62, dur: 0.18 }, { midi: 64, dur: 0.18 }, { midi: 66, dur: 0.18 },
-      { midi: 69, dur: 0.26 }, { midi: 71, dur: 0.18 }, { midi: 69, dur: 0.34 },
-    ],
+    miniScore: {
+      bpm: 118,
+      leadTone: 'soft_flute_synth',
+      reverb: 0.42,
+      chords: [
+        { midis: [50, 57], beat: 0, dur: 3.8, articulation: 'pad' }, // D5 drone
+        { midis: [55, 59, 62], beat: 4, dur: 1.9, articulation: 'comp' },
+        { midis: [57, 61, 64], beat: 6, dur: 1.9, articulation: 'comp' },
+      ],
+      bass: [
+        { midi: 38, beat: 0, dur: 3.8 },
+        { midi: 43, beat: 4, dur: 1.9 },
+        { midi: 45, beat: 6, dur: 1.9 },
+      ],
+      lead: [
+        { midi: 74, beat: 0, dur: 0.65 }, { midi: 76, beat: 0.67, dur: 0.33 },
+        { midi: 78, beat: 1.0, dur: 0.65 }, { midi: 81, beat: 1.67, dur: 0.33 },
+        { midi: 83, beat: 2.0, dur: 1.0 }, { midi: 81, beat: 3.0, dur: 0.9 },
+        { midi: 79, beat: 4.0, dur: 0.65 }, { midi: 78, beat: 4.67, dur: 0.33 },
+        { midi: 76, beat: 5.0, dur: 0.9 },
+        { midi: 74, beat: 6.0, dur: 1.9, vibrato: true },
+      ],
+    },
     autoStructure: 'jazz_acoustic',
   },
   {
@@ -601,14 +1279,28 @@ export const GENRES: GenreItem[] = [
     group: '民謠・古典・電影配樂',
     nameZh: '極簡治癒新古典',
     nameEn: 'Neo-Classical Minimalist Piano',
-    desc: '大量留白的羊毛氈鋼琴與獨奏大提琴，靜謐而深刻',
+    desc: '薩提／坂本龍一式靜謐留白的九和弦呼吸與晶瑩單音旋律',
     promptTag: 'Neo-Classical minimalist score, intimate felt piano and chamber strings',
     defaultBpm: 68,
     recommendedInstIds: ['felt_piano', 'grand_piano', 'solo_cello', 'string_quartet'],
     keywords: ['久石讓', '坂本龍一', '新古典', '鋼琴', '留白', '治癒', '電影'],
-    melodyPhrase: [
-      { midi: 64, dur: 0.34 }, { midi: 67, dur: 0.34 }, { midi: 69, dur: 0.38 }, { midi: 64, dur: 0.5 },
-    ],
+    miniScore: {
+      bpm: 66,
+      leadTone: 'bell_glass',
+      reverb: 0.56,
+      chords: [
+        { midis: [57, 60, 64, 71], beat: 0, dur: 2.8, articulation: 'pad' }, // Am9
+        { midis: [53, 57, 60, 64], beat: 3, dur: 3.2, articulation: 'pad' }, // Fmaj7
+      ],
+      bass: [
+        { midi: 45, beat: 0, dur: 2.8 },
+        { midi: 41, beat: 3, dur: 3.2 },
+      ],
+      lead: [
+        { midi: 76, beat: 0.75, dur: 1.0 }, { midi: 74, beat: 1.85, dur: 1.0 },
+        { midi: 72, beat: 3.75, dur: 1.0 }, { midi: 71, beat: 4.85, dur: 1.6 },
+      ],
+    },
     autoStructure: 'cinematic_build',
   },
   {
@@ -616,15 +1308,34 @@ export const GENRES: GenreItem[] = [
     group: '民謠・古典・電影配樂',
     nameZh: '華麗巴洛克宮廷古典',
     nameEn: 'Baroque Chamber Classical',
-    desc: '大鍵琴與弦樂四重奏的精緻對位旋律，古典貴族或歌德古堡感',
+    desc: '巴哈式雙聲部對位法（低音階梯下行對映華麗裝飾音旋律），濃郁宮廷古堡感',
     promptTag: 'Baroque Classical chamber music, ornate harpsichord and counterpoint strings',
     defaultBpm: 104,
     recommendedInstIds: ['harpsichord', 'string_quartet', 'solo_violin', 'solo_cello', 'pipe_organ'],
     keywords: ['古典', '巴洛克', '宮廷', '貴族', '古堡', '優雅'],
-    melodyPhrase: [
-      { midi: 69, dur: 0.16 }, { midi: 68, dur: 0.16 }, { midi: 69, dur: 0.16 },
-      { midi: 64, dur: 0.2 }, { midi: 65, dur: 0.18 }, { midi: 62, dur: 0.32 },
-    ],
+    miniScore: {
+      bpm: 112,
+      leadTone: 'bell_glass',
+      reverb: 0.34,
+      bass: [
+        { midi: 50, beat: 0, dur: 0.95, style: 'punch' },   // D3
+        { midi: 49, beat: 1, dur: 0.95, style: 'punch' },   // C#3
+        { midi: 50, beat: 2, dur: 0.95, style: 'punch' },   // D3
+        { midi: 46, beat: 3, dur: 0.95, style: 'punch' },   // Bb2
+        { midi: 43, beat: 4, dur: 0.95, style: 'punch' },   // G2
+        { midi: 45, beat: 5, dur: 0.95, style: 'punch' },   // A2
+        { midi: 50, beat: 6, dur: 1.6, style: 'punch' },    // D3
+      ],
+      lead: [
+        { midi: 81, beat: 0, dur: 0.25 }, { midi: 80, beat: 0.25, dur: 0.25 }, { midi: 81, beat: 0.5, dur: 0.5 },
+        { midi: 73, beat: 1.0, dur: 0.5 }, { midi: 76, beat: 1.5, dur: 0.5 },
+        { midi: 74, beat: 2.0, dur: 0.5 }, { midi: 77, beat: 2.5, dur: 0.5 },
+        { midi: 79, beat: 3.0, dur: 0.5 }, { midi: 77, beat: 3.5, dur: 0.5 },
+        { midi: 76, beat: 4.0, dur: 0.5 }, { midi: 74, beat: 4.5, dur: 0.5 },
+        { midi: 73, beat: 5.0, dur: 1.0 },
+        { midi: 74, beat: 6.0, dur: 1.6 },
+      ],
+    },
     autoStructure: 'cinematic_build',
   },
   {
@@ -632,15 +1343,34 @@ export const GENRES: GenreItem[] = [
     group: '民謠・古典・電影配樂',
     nameZh: '好萊塢史詩交響配樂',
     nameEn: 'Epic Cinematic Orchestral',
-    desc: '百人交響弦樂、英雄法國號與震撼大鼓，大片預告氣勢',
+    desc: '好萊塢大片史詩和弦（Cm→Ab→Eb→Bb）配五度跳躍英雄號角主題',
     promptTag: 'Epic Cinematic Orchestral Trailer Score, soaring brass, sweeping strings and thunderous percussion',
     defaultBpm: 92,
     recommendedInstIds: ['orchestral_strings', 'french_horn', 'timpani', 'taiko_drum', 'grand_piano'],
     keywords: ['電影', '史詩', '交響樂', '預告片', '壯闊', '氣勢', '英雄'],
-    melodyPhrase: [
-      { midi: 55, dur: 0.26 }, { midi: 62, dur: 0.28 }, { midi: 67, dur: 0.34 },
-      { midi: 66, dur: 0.22 }, { midi: 67, dur: 0.46 },
-    ],
+    miniScore: {
+      bpm: 90,
+      leadTone: 'warm_lead',
+      reverb: 0.58,
+      chords: [
+        { midis: [48, 55, 63], beat: 0, dur: 1.9, articulation: 'swell' }, // Cm
+        { midis: [56, 60, 63], beat: 2, dur: 1.9, articulation: 'swell' }, // Ab
+        { midis: [55, 58, 63], beat: 4, dur: 1.9, articulation: 'swell' }, // Eb
+        { midis: [53, 58, 62], beat: 6, dur: 2.2, articulation: 'swell' }, // Bb
+      ],
+      bass: [
+        { midi: 36, beat: 0, dur: 1.9, style: 'sub' },
+        { midi: 44, beat: 2, dur: 1.9, style: 'sub' },
+        { midi: 39, beat: 4, dur: 1.9, style: 'sub' },
+        { midi: 46, beat: 6, dur: 2.2, style: 'sub' },
+      ],
+      lead: [
+        { midi: 60, beat: 0, dur: 0.75 }, { midi: 67, beat: 0.75, dur: 1.25 },
+        { midi: 68, beat: 2.0, dur: 1.25 }, { midi: 67, beat: 3.25, dur: 0.75 },
+        { midi: 72, beat: 4.0, dur: 1.5 }, { midi: 75, beat: 5.5, dur: 0.5 },
+        { midi: 74, beat: 6.0, dur: 2.2, vibrato: true },
+      ],
+    },
     autoStructure: 'cinematic_build',
   },
   {
@@ -648,14 +1378,26 @@ export const GENRES: GenreItem[] = [
     group: '民謠・古典・電影配樂',
     nameZh: '無重力冥想環境音樂',
     nameEn: 'Ambient Soundscape',
-    desc: '淡化節拍束縛，純靠漂浮綿延的泛音與空間感洗滌心靈',
+    desc: '無節拍束縛的緩慢呼吸泛音雲朵與深邃太空迴響，瞬間靜心',
     promptTag: 'Ethereal Ambient soundscape, weightless meditative drone and healing overtones',
     defaultBpm: 62,
     recommendedInstIds: ['analog_pad', 'handpan', 'kalimba', 'concert_harp', 'felt_piano'],
     keywords: ['冥想', '睡眠', '瑜伽', '太空', '環境音', '心靈'],
-    melodyPhrase: [
-      { midi: 60, dur: 0.42 }, { midi: 67, dur: 0.42 }, { midi: 74, dur: 0.55 },
-    ],
+    miniScore: {
+      bpm: 58,
+      leadTone: 'soft_flute_synth',
+      reverb: 0.75,
+      chords: [
+        { midis: [48, 55, 62, 64], beat: 0, dur: 3.0, articulation: 'swell' },
+        { midis: [41, 53, 57, 64], beat: 3.0, dur: 3.2, articulation: 'swell' },
+      ],
+      lead: [
+        { midi: 72, beat: 0.5, dur: 1.2 },
+        { midi: 79, beat: 1.8, dur: 1.2 },
+        { midi: 81, beat: 3.3, dur: 1.2 },
+        { midi: 76, beat: 4.6, dur: 1.8 },
+      ],
+    },
     autoStructure: 'chill_loop',
   },
   {
@@ -663,15 +1405,32 @@ export const GENRES: GenreItem[] = [
     group: '民謠・古典・電影配樂',
     nameZh: '沙漠絲路異域民族風',
     nameEn: 'Middle Eastern / Silk Road Fusion',
-    desc: '神祕沙漠音階、烏德琴與古老木管的蒼涼異域史詩感',
+    desc: '極高辨識度的中東 Hijaz 增二度音階（E-F-G#-A-B）與沙漠節奏低音',
     promptTag: 'Mystical Middle Eastern & Silk Road world music, Phrygian dominant desert melody',
     defaultBpm: 94,
     recommendedInstIds: ['oud', 'duduk', 'sitar', 'tabla', 'djembe'],
     keywords: ['沙漠', '中東', '印度', '異域', '埃及', '絲路', '神祕'],
-    melodyPhrase: [
-      { midi: 64, dur: 0.2 }, { midi: 65, dur: 0.2 }, { midi: 68, dur: 0.24 },
-      { midi: 69, dur: 0.22 }, { midi: 68, dur: 0.18 }, { midi: 65, dur: 0.18 }, { midi: 64, dur: 0.38 },
-    ],
+    miniScore: {
+      bpm: 100,
+      leadTone: 'warm_lead',
+      reverb: 0.45,
+      chords: [
+        { midis: [52, 56, 59], beat: 0, dur: 5.5, articulation: 'pad' }, // E Phrygian Dominant
+      ],
+      bass: [
+        { midi: 40, beat: 0, dur: 0.9, style: 'punch' },
+        { midi: 47, beat: 1.5, dur: 0.45, style: 'punch' },
+        { midi: 40, beat: 2.0, dur: 0.9, style: 'punch' },
+        { midi: 40, beat: 4.0, dur: 1.6, style: 'punch' },
+      ],
+      lead: [
+        { midi: 64, beat: 0, dur: 0.5 }, { midi: 65, beat: 0.5, dur: 0.5 },
+        { midi: 68, beat: 1.0, dur: 1.0 }, // G#4 exotic interval!
+        { midi: 69, beat: 2.0, dur: 0.5 }, { midi: 71, beat: 2.5, dur: 0.5, glideTo: 72 },
+        { midi: 71, beat: 3.0, dur: 0.5 }, { midi: 68, beat: 3.5, dur: 0.5 },
+        { midi: 65, beat: 4.0, dur: 0.5 }, { midi: 64, beat: 4.5, dur: 1.6, vibrato: true },
+      ],
+    },
     autoStructure: 'cinematic_build',
   },
 ];

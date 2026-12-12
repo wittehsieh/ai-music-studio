@@ -296,7 +296,7 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
                       subtitleEn={`${g.nameEn} · 電子音聽旋律`}
                       desc={g.desc}
                       selected={recipe.genreIds.includes(g.id)}
-                      onPreview={() => playCleanMelodyPreview(g.melodyPhrase)}
+                      onPreview={() => playCleanMelodyPreview(g.miniScore)}
                       onToggleSelect={() => onToggleGenre(g.id)}
                     />
                   ))}
@@ -318,7 +318,7 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
                       subtitleEn={`${m.nameEn} · 電子音聽氣氛`}
                       desc={m.desc}
                       selected={recipe.moodIds.includes(m.id)}
-                      onPreview={() => playCleanMelodyPreview(m.melodyPhrase)}
+                      onPreview={() => playCleanMelodyPreview(m.miniScore)}
                       onToggleSelect={() => onToggleMood(m.id)}
                     />
                   ))}
@@ -438,7 +438,7 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
                           subtitleEn={`${g.nameEn} · 預設 ${g.defaultBpm} BPM`}
                           desc={g.desc}
                           selected={recipe.genreIds.includes(g.id)}
-                          onPreview={() => playCleanMelodyPreview(g.melodyPhrase)}
+                          onPreview={() => playCleanMelodyPreview(g.miniScore)}
                           onToggleSelect={() => onToggleGenre(g.id)}
                         />
                       ))}
@@ -468,7 +468,7 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
                           subtitleEn={m.nameEn}
                           desc={m.desc}
                           selected={recipe.moodIds.includes(m.id)}
-                          onPreview={() => playCleanMelodyPreview(m.melodyPhrase)}
+                          onPreview={() => playCleanMelodyPreview(m.miniScore)}
                           onToggleSelect={() => onToggleMood(m.id)}
                         />
                       ))}
@@ -548,7 +548,7 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
                         subtitleEn={k.nameEn}
                         desc={k.desc}
                         selected={recipe.keyId === k.id}
-                        onPreview={() => playCleanMelodyPreview(k.melodyPhrase)}
+                        onPreview={() => playCleanMelodyPreview(k.miniScore)}
                         onToggleSelect={() => onSelectKey(k.id)}
                       />
                     ))}
