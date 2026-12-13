@@ -6,7 +6,12 @@ import { MOODS } from './data/moods';
 import { GROOVES } from './data/rhythmAndSpace';
 import { previewCoordinator } from './audio/previewCoordinator';
 import { playCleanMelodyPreview } from './audio/MelodySynthPlayer';
-import { compileMusicPrompt, generateAutoSectionsForRecipe } from './engine/promptCompiler';
+import {
+  compileMusicPrompt,
+  deriveInstrumentsForSection,
+  deriveVocalForSection,
+  generateAutoSectionsForRecipe,
+} from './engine/promptCompiler';
 import { MaterialLibrary } from './components/MaterialLibrary';
 import { RecipeCanvas } from './components/RecipeCanvas';
 import { StructureTimeline } from './components/StructureTimeline';
@@ -105,17 +110,34 @@ export function App() {
     setRecipe((prev) => {
       const exists = prev.instruments.some((x) => x.instrumentId === id);
       if (exists) {
+        const nextInstruments = prev.instruments.filter((x) => x.instrumentId !== id);
+        const nextSections = prev.sections.map((s) => ({
+          ...s,
+          instrumentIds: s.instrumentIds.filter((i) => i !== id),
+        }));
         return {
           ...prev,
-          instruments: prev.instruments.filter((x) => x.instrumentId !== id),
+          instruments: nextInstruments,
+          sections: nextSections,
         };
       }
+
+      const nextInstruments = [
+        ...prev.instruments,
+        { instrumentId: id, timbreId: inst.timbres[0].id },
+      ];
+      // Smartly light up newly added instrument in matching sections if matrix is active
+      const nextSections = prev.sections.map((s) => {
+        const recommended = deriveInstrumentsForSection(s.energy, s.tag, nextInstruments);
+        if (recommended.includes(id) && !s.instrumentIds.includes(id)) {
+          return { ...s, instrumentIds: [...s.instrumentIds, id] };
+        }
+        return s;
+      });
       return {
         ...prev,
-        instruments: [
-          ...prev.instruments,
-          { instrumentId: id, timbreId: inst.timbres[0].id },
-        ],
+        instruments: nextInstruments,
+        sections: nextSections,
       };
     });
     setFocusedInstId(id);
@@ -128,7 +150,18 @@ export function App() {
         return { ...prev, vocalIds: prev.vocalIds.filter((x) => x !== id) };
       }
       const nextVocals = prev.vocalIds.includes(id) ? prev.vocalIds : [...prev.vocalIds, id];
-      return { ...prev, isInstrumental: false, vocalIds: nextVocals };
+      const nextSections = prev.isInstrumental
+        ? prev.sections.map((s) => ({
+            ...s,
+            vocalActive: deriveVocalForSection(s.energy, s.tag, false),
+          }))
+        : prev.sections;
+      return {
+        ...prev,
+        isInstrumental: false,
+        vocalIds: nextVocals,
+        sections: nextSections,
+      };
     });
   };
 
@@ -163,9 +196,11 @@ export function App() {
     const leads = INSTRUMENTS.filter((i) => i.role === 'lead');
     const harmonies = INSTRUMENTS.filter((i) => i.role === 'harmony');
     const basses = INSTRUMENTS.filter((i) => i.role === 'bass');
+    const drums = INSTRUMENTS.filter((i) => i.role === 'drums');
     const lead = pick(leads);
     const harmony = pick(harmonies);
     const bass = pick(basses);
+    const drum = pick(drums);
     const groove = pick(GROOVES);
 
     const next: RecipeState = {
@@ -176,6 +211,7 @@ export function App() {
         { instrumentId: lead.id, timbreId: pick(lead.timbres).id },
         { instrumentId: harmony.id, timbreId: pick(harmony.timbres).id },
         { instrumentId: bass.id, timbreId: pick(bass.timbres).id },
+        { instrumentId: drum.id, timbreId: pick(drum.timbres).id },
       ],
       bpm: g.defaultBpm,
       grooveId: groove.id,
@@ -185,7 +221,7 @@ export function App() {
     }
     setRecipe(next);
     setFocusedInstId(lead.id);
-    playCleanMelodyPreview(g.miniScore);
+    void playCleanMelodyPreview(g.miniScore);
   };
 
   const handleClearAll = () => {
@@ -314,7 +350,7 @@ export function App() {
             />
           </section>
 
-          {/* Right Column: Recipe Canvas + Optional Timeline Toggle + Live Prompt */}
+          {/* Right Column: Recipe Canvas + Skyline & Layer Matrix + Live Prompt */}
           <section
             className={`lg:col-span-7 lg:h-full lg:overflow-y-auto space-y-3.5 pr-0 lg:pr-1 ${
               mobileTab !== 'library' ? 'block' : 'hidden lg:block'
@@ -338,7 +374,14 @@ export function App() {
                   }))
                 }
                 onSetInstrumental={(isInst) =>
-                  setRecipe((prev) => ({ ...prev, isInstrumental: isInst }))
+                  setRecipe((prev) => ({
+                    ...prev,
+                    isInstrumental: isInst,
+                    sections: prev.sections.map((s) => ({
+                      ...s,
+                      vocalActive: isInst ? false : deriveVocalForSection(s.energy, s.tag, false),
+                    })),
+                  }))
                 }
                 onRemoveVocal={toggleVocal}
                 onChangeBpm={(bpm) => setRecipe((prev) => ({ ...prev, bpm }))}
@@ -349,6 +392,7 @@ export function App() {
 
               <StructureTimeline
                 enabled={recipe.customStructureEnabled}
+                isInstrumental={recipe.isInstrumental}
                 sections={recipe.sections}
                 activeInstruments={recipe.instruments}
                 onToggleEnabled={handleToggleStructure}
@@ -359,51 +403,78 @@ export function App() {
                   }))
                 }
                 onAddSection={(tag, labelZh) =>
-                  setRecipe((prev) => ({
-                    ...prev,
-                    sections: [
-                      ...prev.sections,
-                      {
-                        uid: `sec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-                        tag,
-                        labelZh,
-                        energy: 'medium',
-                        instrumentIds: [],
-                      },
-                    ],
-                  }))
+                  setRecipe((prev) => {
+                    const lower = tag.toLowerCase();
+                    const defaultEnergy: SectionEnergy =
+                      lower.includes('chorus') || lower.includes('drop')
+                        ? 'explosive'
+                        : lower.includes('pre') || lower.includes('solo')
+                        ? 'building'
+                        : lower.includes('intro') || lower.includes('outro')
+                        ? 'quiet'
+                        : 'medium';
+                    return {
+                      ...prev,
+                      sections: [
+                        ...prev.sections,
+                        {
+                          uid: `sec-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                          tag,
+                          labelZh,
+                          energy: defaultEnergy,
+                          instrumentIds: deriveInstrumentsForSection(
+                            defaultEnergy,
+                            tag,
+                            prev.instruments
+                          ),
+                          vocalActive: deriveVocalForSection(
+                            defaultEnergy,
+                            tag,
+                            prev.isInstrumental
+                          ),
+                        },
+                      ],
+                    };
+                  })
                 }
                 onChangeEnergy={(uid, energy: SectionEnergy) =>
                   setRecipe((prev) => ({
                     ...prev,
-                    sections: prev.sections.map((s) => (s.uid === uid ? { ...s, energy } : s)),
-                  }))
-                }
-                onAddInstToSection={(uid, instId) =>
-                  setRecipe((prev) => ({
-                    ...prev,
-                    sections: prev.sections.map((s) =>
-                      s.uid === uid && !s.instrumentIds.includes(instId)
-                        ? { ...s, instrumentIds: [...s.instrumentIds, instId] }
-                        : s
-                    ),
-                  }))
-                }
-                onRemoveInstFromSection={(uid, instId) =>
-                  setRecipe((prev) => ({
-                    ...prev,
                     sections: prev.sections.map((s) =>
                       s.uid === uid
-                        ? { ...s, instrumentIds: s.instrumentIds.filter((i) => i !== instId) }
+                        ? {
+                            ...s,
+                            energy,
+                            instrumentIds: deriveInstrumentsForSection(
+                              energy,
+                              s.tag,
+                              prev.instruments
+                            ),
+                          }
                         : s
                     ),
                   }))
                 }
-                onChangeCustomCue={(uid, cue) =>
+                onToggleSectionInstrument={(uid, instId) =>
+                  setRecipe((prev) => ({
+                    ...prev,
+                    sections: prev.sections.map((s) => {
+                      if (s.uid !== uid) return s;
+                      const has = s.instrumentIds.includes(instId);
+                      return {
+                        ...s,
+                        instrumentIds: has
+                          ? s.instrumentIds.filter((i) => i !== instId)
+                          : [...s.instrumentIds, instId],
+                      };
+                    }),
+                  }))
+                }
+                onToggleSectionVocal={(uid) =>
                   setRecipe((prev) => ({
                     ...prev,
                     sections: prev.sections.map((s) =>
-                      s.uid === uid ? { ...s, customCue: cue } : s
+                      s.uid === uid ? { ...s, vocalActive: !s.vocalActive } : s
                     ),
                   }))
                 }

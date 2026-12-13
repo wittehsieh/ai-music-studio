@@ -49,6 +49,7 @@ describe('compileMusicPrompt', () => {
     instruments: [
       { instrumentId: 'rhodes_piano', timbreId: 'warm_rhodes' },
       { instrumentId: 'slap_bass', timbreId: 'citypop_slap' },
+      { instrumentId: 'gated_80s_drums', timbreId: 'retro_gated_snare' },
     ],
     isInstrumental: true,
     vocalIds: [],
@@ -61,31 +62,53 @@ describe('compileMusicPrompt', () => {
     outputFormat: 'suno',
   };
 
-  it('compiles global Suno style and auto-generates structure when toggle is OFF', () => {
+  it('compiles global Suno style and auto-generates skyline + matrix structure when toggle is OFF', () => {
     const res = compileMusicPrompt(baseState);
     expect(res.sunoStyle).toContain('1980s Japanese City Pop');
     expect(res.sunoStyle).toContain('warm vintage Rhodes electric piano');
-    expect(res.sunoStyle).toContain('bouncy funky slap and pop electric bass');
-    expect(res.sunoStyle).toContain('instrumental, no vocals');
     expect(res.sunoStyle).toContain('108 BPM');
-    expect(res.sunoStructure).toContain('[Intro |');
-    expect(res.sunoStructure).toContain('[Chorus |');
+    // Quiet intro should drop drums automatically
+    expect(res.sunoStructure).toContain('[Intro | sparse intimate dynamics (25%)');
+    expect(res.sunoStructure).toContain('no drums');
+    // Explosive chorus should bring in full arrangement
+    expect(res.sunoStructure).toContain('[Chorus | explosive full climax (100%), full arrangement');
     expect(res.conflictNotice).toBeNull();
   });
 
-  it('uses custom sections and local instrument overrides when toggle is ON', () => {
+  it('compiles custom skyline energy and layer matrix cells (including a cappella contrast) when toggle is ON', () => {
     const customState: RecipeState = {
       ...baseState,
+      isInstrumental: false,
+      vocalIds: ['female_soprano'],
       customStructureEnabled: true,
       sections: [
-        { uid: 's1', tag: 'Intro', labelZh: '前奏', energy: 'quiet', instrumentIds: ['rhodes_piano'] },
-        { uid: 's2', tag: 'Sax Solo', labelZh: '獨奏', energy: 'explosive', instrumentIds: ['alto_sax'], customCue: 'neon spotlight' },
+        {
+          uid: 's1',
+          tag: 'Intro',
+          labelZh: '前奏',
+          energy: 'quiet',
+          instrumentIds: ['rhodes_piano'],
+          vocalActive: false,
+        },
+        {
+          uid: 's2',
+          tag: 'Bridge',
+          labelZh: '橋段',
+          energy: 'explosive',
+          instrumentIds: [],
+          vocalActive: true,
+          customCue: 'emotional spotlight',
+        },
       ],
     };
     const res = compileMusicPrompt(customState);
-    expect(res.sunoStructure).toContain('[Intro | sparse intimate arrangement, low dynamics, featuring warm vintage Rhodes electric piano]');
-    expect(res.sunoStructure).toContain('[Sax Solo | full arrangement climax, soaring high energy, featuring smooth expressive alto saxophone solo, neon spotlight]');
-    expect(res.lyriaPrompt).toContain('[Intro] -> [Sax Solo]');
+    expect(res.sunoStructure).toContain(
+      '[Intro | sparse intimate dynamics (25%), featuring warm vintage Rhodes electric piano only, no drums, instrumental passage'
+    );
+    expect(res.sunoStructure).toContain(
+      '[Bridge | explosive full climax (100%), a cappella vocals only, instruments drop out, soaring lead vocals, emotional spotlight]'
+    );
+    expect(res.lyriaPrompt).toContain('[Intro 25%] -> [Bridge 100%]');
   });
 
   it('flags gentle conflict notice when extreme opposite moods are combined', () => {

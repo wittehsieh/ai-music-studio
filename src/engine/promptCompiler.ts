@@ -3,7 +3,7 @@ import { INSTRUMENT_MAP } from '../data/instruments';
 import { MOODS } from '../data/moods';
 import { AUTO_STRUCTURE_TEMPLATES, GROOVES, MUSICAL_KEYS, SPACE_AND_SFX } from '../data/rhythmAndSpace';
 import { VOCALS } from '../data/vocals';
-import { RecipeState, SectionEnergy, SongSection } from '../types/music';
+import { RecipeState, SectionEnergy, SelectedInstrument, SongSection } from '../types/music';
 
 export interface CompiledPromptResult {
   sunoStyle: string;
@@ -14,11 +14,76 @@ export interface CompiledPromptResult {
 }
 
 const ENERGY_CUES: Record<SectionEnergy, string> = {
-  quiet: 'sparse intimate arrangement, low dynamics',
-  medium: 'steady balanced groove',
-  building: 'rising tension, gradual crescendo',
-  explosive: 'full arrangement climax, soaring high energy',
+  quiet: 'sparse intimate dynamics (25%)',
+  medium: 'steady balanced groove (50%)',
+  building: 'building crescendo tension (75%)',
+  explosive: 'explosive full climax (100%)',
 };
+
+export function deriveInstrumentsForSection(
+  energy: SectionEnergy,
+  tag: string,
+  recipeInstruments: SelectedInstrument[]
+): string[] {
+  if (recipeInstruments.length === 0) return [];
+  const lower = tag.toLowerCase();
+
+  const withRole = recipeInstruments
+    .map((sel) => ({
+      id: sel.instrumentId,
+      role: INSTRUMENT_MAP.get(sel.instrumentId)?.role ?? 'harmony',
+    }));
+
+  if (energy === 'explosive') {
+    return withRole.map((x) => x.id);
+  }
+
+  if (lower.includes('solo')) {
+    const leads = withRole.filter((x) => x.role === 'lead').map((x) => x.id);
+    const backing = withRole.filter((x) => x.role !== 'lead').map((x) => x.id);
+    return leads.length > 0 ? [...leads.slice(0, 1), ...backing] : withRole.map((x) => x.id);
+  }
+
+  if (energy === 'quiet') {
+    // Strip back to 1 delicate harmony or lead instrument (drop drums & heavy bass)
+    const gentle =
+      withRole.find((x) => x.role === 'harmony') ??
+      withRole.find((x) => x.role === 'lead') ??
+      withRole[0];
+    return gentle ? [gentle.id] : [];
+  }
+
+  if (energy === 'medium') {
+    // Verse / main groove: include harmony, bass, and lead, holding back heavy drums if rich arrangement
+    const nonDrums = withRole.filter((x) => x.role !== 'drums').map((x) => x.id);
+    if (nonDrums.length > 0 && withRole.length >= 3) {
+      return nonDrums;
+    }
+    return withRole.slice(0, Math.max(1, Math.ceil(withRole.length * 0.7))).map((x) => x.id);
+  }
+
+  // 'building': include rhythm & harmony to build momentum
+  const buildingSet = withRole.filter((x) => x.role !== 'lead' || withRole.length <= 2).map((x) => x.id);
+  return buildingSet.length > 0 ? buildingSet : withRole.map((x) => x.id);
+}
+
+export function deriveVocalForSection(
+  _energy: SectionEnergy,
+  tag: string,
+  isInstrumental: boolean
+): boolean {
+  if (isInstrumental) return false;
+  const lower = tag.toLowerCase();
+  if (
+    lower.includes('intro') ||
+    lower.includes('outro') ||
+    lower.includes('solo') ||
+    lower.includes('interlude')
+  ) {
+    return false;
+  }
+  return true;
+}
 
 export function generateAutoSectionsForRecipe(state: RecipeState): SongSection[] {
   const primaryGenre = GENRES.find((g) => g.id === state.genreIds[0]);
@@ -28,6 +93,8 @@ export function generateAutoSectionsForRecipe(state: RecipeState): SongSection[]
   return template.map((sec, index) => ({
     ...sec,
     uid: `auto-${templateKey}-${index}`,
+    instrumentIds: deriveInstrumentsForSection(sec.energy, sec.tag, state.instruments),
+    vocalActive: deriveVocalForSection(sec.energy, sec.tag, state.isInstrumental),
   }));
 }
 
@@ -103,43 +170,60 @@ export function compileMusicPrompt(state: RecipeState): CompiledPromptResult {
 
   const sunoStyle = styleParts.join(', ');
 
-  // 2. Build Structure Metatags (Custom Timeline if toggled ON, Auto-inferred if toggled OFF)
+  // 2. Build Structure Metatags from Skyline + Layer Matrix
   const activeSections = state.customStructureEnabled
     ? state.sections
     : generateAutoSectionsForRecipe(state);
 
-  const leadInst = resolvedInstruments.find((r) => r.inst.role === 'lead') ?? resolvedInstruments[0];
-  const harmonyInst = resolvedInstruments.find((r) => r.inst.role === 'harmony');
-  const rhythmInst = resolvedInstruments.find((r) => r.inst.role === 'drums' || r.inst.role === 'bass');
+  const hasGlobalDrums = resolvedInstruments.some((r) => r.inst.role === 'drums');
   const ambienceItem = spaceItems.find((s) => s.kind === 'ambience');
 
-  const structureLines = activeSections.map((sec) => {
+  const structureLines = activeSections.map((sec, idx) => {
     const cues: string[] = [ENERGY_CUES[sec.energy]];
+    const vocalOn = !state.isInstrumental && (sec.vocalActive ?? deriveVocalForSection(sec.energy, sec.tag, false));
 
-    if (sec.instrumentIds.length > 0) {
-      const localNames = sec.instrumentIds
+    if (resolvedInstruments.length > 0) {
+      const activeResolved = sec.instrumentIds
         .map((id) => {
-          const matched = resolvedInstruments.find((r) => r.inst.id === id);
-          if (matched) return matched.timbre.promptPhrase;
+          const inRecipe = resolvedInstruments.find((r) => r.inst.id === id);
+          if (inRecipe) return inRecipe;
           const raw = INSTRUMENT_MAP.get(id);
-          return raw ? raw.timbres[0].promptPhrase : null;
+          return raw ? { inst: raw, timbre: raw.timbres[0] } : null;
         })
-        .filter(Boolean);
-      if (localNames.length > 0) {
-        cues.push(`featuring ${localNames.join(' and ')}`);
+        .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+      const activePhrases = activeResolved.map((r) => r.timbre.promptPhrase);
+      const sectionHasDrums = activeResolved.some((r) => r.inst.role === 'drums');
+
+      if (activePhrases.length === 0) {
+        if (vocalOn) {
+          cues.push('a cappella vocals only, instruments drop out');
+        } else {
+          cues.push('stripped-back atmospheric pause');
+        }
+      } else if (
+        activePhrases.length >= resolvedInstruments.length &&
+        resolvedInstruments.length >= 2
+      ) {
+        cues.push(`full arrangement (${activePhrases.join(', ')})`);
+      } else {
+        cues.push(`featuring ${activePhrases.join(' and ')} only`);
+        if (hasGlobalDrums && !sectionHasDrums) {
+          cues.push('no drums');
+        }
       }
-    } else if (!state.customStructureEnabled) {
-      // Smart auto-distribution when toggle is OFF
-      const lowerTag = sec.tag.toLowerCase();
-      if (lowerTag.includes('intro')) {
-        if (harmonyInst) cues.push(harmonyInst.timbre.promptPhrase);
-        else if (leadInst) cues.push(leadInst.timbre.promptPhrase);
-        if (ambienceItem) cues.push(ambienceItem.promptTag);
-      } else if (lowerTag.includes('solo') && leadInst) {
-        cues.push(`expressive ${leadInst.timbre.promptPhrase} solo`);
-      } else if ((lowerTag.includes('chorus') || lowerTag.includes('drop') || lowerTag.includes('climax')) && rhythmInst) {
-        cues.push(`driven by ${rhythmInst.timbre.promptPhrase}`);
+    }
+
+    if (!state.isInstrumental) {
+      if (!vocalOn && resolvedInstruments.length > 0) {
+        cues.push('instrumental passage');
+      } else if (vocalOn && sec.energy === 'explosive') {
+        cues.push('soaring lead vocals');
       }
+    }
+
+    if (idx === 0 && ambienceItem) {
+      cues.push(ambienceItem.promptTag);
     }
 
     if (sec.customCue && sec.customCue.trim()) {
@@ -151,7 +235,7 @@ export function compileMusicPrompt(state: RecipeState): CompiledPromptResult {
 
   const sunoStructure = structureLines.join('\n');
 
-  // 3. Build Google Lyria 3.5 Natural-Language Prompt
+  // 3. Build Google Lyria 3.5 Natural-Language Prompt with Dynamic Arc Description
   const genreSentence =
     genres.length > 0
       ? `A ${genres.map((g) => g.nameEn).join(' and ')} composition`
@@ -188,8 +272,14 @@ export function compileMusicPrompt(state: RecipeState): CompiledPromptResult {
   const prodSentence =
     spaceItems.length > 0 ? ` Production includes ${spaceItems.map((s) => s.promptTag).join(', ')}.` : '';
 
-  const progressionArrow = activeSections.map((s) => `[${s.tag}]`).join(' -> ');
-  const lyriaPrompt = `${genreSentence}${keyAndTempo}${moodSentence}${instSentence}${vocalSentence}${prodSentence} Song progression: ${progressionArrow}.`;
+  const arcFlow = activeSections
+    .map((s) => {
+      const pct = s.energy === 'quiet' ? '25%' : s.energy === 'medium' ? '50%' : s.energy === 'building' ? '75%' : '100%';
+      return `[${s.tag} ${pct}]`;
+    })
+    .join(' -> ');
+
+  const lyriaPrompt = `${genreSentence}${keyAndTempo}${moodSentence}${instSentence}${vocalSentence}${prodSentence} Dynamic arc & progression: ${arcFlow}.`;
 
   // 4. Human-readable Chinese Summary
   const zhSegments: string[] = [];
@@ -209,7 +299,7 @@ export function compileMusicPrompt(state: RecipeState): CompiledPromptResult {
       ? `人聲：${vocals.map((v) => v.nameZh).join('・')}`
       : '含人聲'
   );
-  zhSegments.push(`${state.bpm} BPM${state.customStructureEnabled ? '・自訂段落' : '・自動段落'}`);
+  zhSegments.push(`${state.bpm} BPM${state.customStructureEnabled ? '・自訂起伏矩陣' : '・自動起伏段落'}`);
 
   return {
     sunoStyle,

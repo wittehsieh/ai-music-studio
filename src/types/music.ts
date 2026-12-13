@@ -203,8 +203,10 @@ export interface SongSection {
   tag: string;
   labelZh: string;
   energy: SectionEnergy;
-  /** Optional instrument IDs spotlighted specifically in this section (e.g. Sax Solo) */
+  /** Active instrument IDs enabled in the layer matrix for this section */
   instrumentIds: string[];
+  /** Whether vocals are active in this section (when recipe is not instrumental) */
+  vocalActive?: boolean;
   /** Optional custom note or vocal cue (e.g. whispered, a cappella, drop) */
   customCue?: string;
 }
