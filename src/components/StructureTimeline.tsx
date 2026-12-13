@@ -1,8 +1,8 @@
 import React from 'react';
-import { useDroppable } from '@dnd-kit/core';
-import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, Plus, RotateCcw, Trash2, Volume2, X } from 'lucide-react';
 import { INSTRUMENT_MAP } from '../data/instruments';
 import { SECTION_PRESETS } from '../data/rhythmAndSpace';
+import { playInstrumentPreview } from '../audio/InstrumentPlayer';
 import { SectionEnergy, SelectedInstrument, SongSection } from '../types/music';
 
 const ENERGY_LABELS: Array<{ key: SectionEnergy; label: string }> = [
@@ -25,7 +25,7 @@ interface SectionRowProps {
   onDelete: (uid: string) => void;
 }
 
-function DroppableSectionRow({
+function SectionRow({
   section,
   index,
   total,
@@ -37,24 +37,12 @@ function DroppableSectionRow({
   onMove,
   onDelete,
 }: SectionRowProps) {
-  const { setNodeRef, isOver } = useDroppable({
-    id: `section-drop-${section.uid}`,
-    data: { sectionUid: section.uid },
-  });
-
   const addableFromRecipe = activeInstruments.filter(
     (a) => !section.instrumentIds.includes(a.instrumentId)
   );
 
   return (
-    <div
-      ref={setNodeRef}
-      className={`rounded-xl border p-2.5 space-y-2 transition ${
-        isOver
-          ? 'border-amber-400 bg-[#1a2438]'
-          : 'border-[#1e293b] bg-[#0d1320]'
-      }`}
-    >
+    <div className="rounded-xl border border-[#1e293b] bg-[#0d1320] p-2.5 space-y-2">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="px-2 py-0.5 rounded-md bg-[#162032] font-mono text-xs font-semibold text-sky-300">
@@ -64,7 +52,6 @@ function DroppableSectionRow({
         </div>
 
         <div className="flex items-center gap-1">
-          {/* Energy Picker */}
           <select
             value={section.energy}
             onChange={(e) => onChangeEnergy(section.uid, e.target.value as SectionEnergy)}
@@ -112,19 +99,28 @@ function DroppableSectionRow({
           const inst = INSTRUMENT_MAP.get(instId);
           if (!inst) return null;
           return (
-            <span
+            <div
               key={instId}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200"
+              className="inline-flex items-center rounded-md bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 overflow-hidden"
             >
-              <span>{inst.nameZh}</span>
               <button
                 type="button"
                 onClick={() => onRemoveInstFromSection(section.uid, instId)}
-                className="text-amber-300 hover:text-white cursor-pointer"
+                className="px-2 py-0.5 flex items-center gap-1 hover:opacity-80 cursor-pointer"
+                title="點擊移除此段指定樂器"
               >
-                <X className="h-3 w-3" />
+                <span>{inst.nameZh}</span>
+                <X className="h-3 w-3 opacity-70" />
               </button>
-            </span>
+              <button
+                type="button"
+                onClick={() => void playInstrumentPreview(inst)}
+                className="px-1.5 py-0.5 border-l border-amber-500/30 bg-black/20 hover:bg-black/40 text-amber-300 cursor-pointer"
+                title={`試聽 ${inst.nameZh}`}
+              >
+                <Volume2 className="h-3 w-3" />
+              </button>
+            </div>
           );
         })}
 
@@ -136,7 +132,7 @@ function DroppableSectionRow({
             }}
             className="rounded-md bg-[#131b29] border border-dashed border-[#293852] px-2 py-0.5 text-[11px] text-slate-400 hover:text-slate-200 focus:outline-none cursor-pointer"
           >
-            <option value="">＋指定此段樂器（或從左側拖入）</option>
+            <option value="">＋點選指定此段樂器</option>
             {addableFromRecipe.map((sel) => {
               const inst = INSTRUMENT_MAP.get(sel.instrumentId);
               return inst ? (
@@ -191,13 +187,12 @@ export const StructureTimeline: React.FC<StructureTimelineProps> = ({
 }) => {
   return (
     <div className="rounded-2xl border border-[#1e293b] bg-[#111827] px-4 py-3 space-y-3">
-      {/* Clean Toggle Header */}
       <div className="flex items-center justify-between gap-3">
         <div>
           <div className="text-sm font-medium text-slate-100">自訂歌曲段落時間軸</div>
           <div className="text-xs text-slate-400">
             {enabled
-              ? '已開啟自訂段落：可把左側樂器直接拖進特定段落（例如獨奏 Solo）'
+              ? '已開啟自訂段落：可點選為各段落指定主導／獨奏樂器與能量起伏'
               : '未開啟時，系統將依目前曲風自動生成最佳起承轉合段落'}
           </div>
         </div>
@@ -248,7 +243,7 @@ export const StructureTimeline: React.FC<StructureTimelineProps> = ({
 
           <div className="space-y-2">
             {sections.map((sec, idx) => (
-              <DroppableSectionRow
+              <SectionRow
                 key={sec.uid}
                 section={sec}
                 index={idx}

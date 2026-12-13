@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { useDraggable } from '@dnd-kit/core';
-import { Check, ChevronDown, ChevronRight, Plus, Search, Volume2, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronRight, Search, Volume2, X } from 'lucide-react';
 import { GENRES, GENRE_GROUPS } from '../data/genres';
 import { INSTRUMENTS, INSTRUMENT_FAMILIES } from '../data/instruments';
 import { MOODS, MOOD_GROUPS } from '../data/moods';
@@ -9,48 +8,33 @@ import { VOCALS, VOCAL_CATEGORIES } from '../data/vocals';
 import { playInstrumentPreview } from '../audio/InstrumentPlayer';
 import { playCleanMelodyPreview } from '../audio/MelodySynthPlayer';
 import { playMetronomePattern } from '../audio/MetronomePlayer';
+import { playSpaceOrSfxPreview, playVocalPreview } from '../audio/SpaceAndVocalPlayer';
 import { RecipeState } from '../types/music';
-
-export type DragPayload =
-  | { kind: 'genre'; id: string; label: string }
-  | { kind: 'mood'; id: string; label: string }
-  | { kind: 'instrument'; id: string; label: string }
-  | { kind: 'vocal'; id: string; label: string }
-  | { kind: 'groove'; id: string; label: string }
-  | { kind: 'key'; id: string; label: string }
-  | { kind: 'space'; id: string; label: string };
 
 type TabKey = 'instruments' | 'genres' | 'moods' | 'vocals' | 'rhythm';
 
-interface DraggableCardProps {
-  dragId: string;
-  payload: DragPayload;
+interface SelectableBlockCardProps {
   dotColor: 'amber' | 'sky' | 'rose' | 'slate';
   titleZh: string;
   subtitleEn: string;
   desc: string;
   selected: boolean;
   recommended?: boolean;
-  onPreview: () => void;
   onToggleSelect: () => void;
+  onPreview: () => void;
 }
 
-function DraggableBlockCard({
-  dragId,
-  payload,
+function SelectableBlockCard({
   dotColor,
   titleZh,
   subtitleEn,
   desc,
   selected,
   recommended,
-  onPreview,
   onToggleSelect,
-}: DraggableCardProps) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-    id: dragId,
-    data: payload,
-  });
+  onPreview,
+}: SelectableBlockCardProps) {
+  const [justPlayed, setJustPlayed] = useState(false);
 
   const dotClass =
     dotColor === 'amber'
@@ -59,34 +43,64 @@ function DraggableBlockCard({
       ? 'bg-sky-400'
       : dotColor === 'rose'
       ? 'bg-rose-400'
-      : 'bg-slate-400';
+      : 'bg-emerald-400';
 
   const activeBorder =
     dotColor === 'amber'
-      ? 'border-amber-500/60 bg-[#172133]'
+      ? 'border-amber-400/80 bg-[#182235]'
       : dotColor === 'sky'
-      ? 'border-sky-500/60 bg-[#152235]'
+      ? 'border-sky-400/80 bg-[#152338]'
       : dotColor === 'rose'
-      ? 'border-rose-500/60 bg-[#1c1a2c]'
-      : 'border-emerald-500/50 bg-[#142429]';
+      ? 'border-rose-400/80 bg-[#1f1b2e]'
+      : 'border-emerald-400/75 bg-[#14262b]';
+
+  const playAccent =
+    dotColor === 'amber'
+      ? 'text-amber-300 border-amber-500/40 bg-amber-500/15'
+      : dotColor === 'sky'
+      ? 'text-sky-300 border-sky-500/40 bg-sky-500/15'
+      : dotColor === 'rose'
+      ? 'text-rose-300 border-rose-500/40 bg-rose-500/15'
+      : 'text-emerald-300 border-emerald-500/40 bg-emerald-500/15';
+
+  const handlePlayClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onPreview();
+    setJustPlayed(true);
+    window.setTimeout(() => setJustPlayed(false), 900);
+  };
 
   return (
     <div
-      ref={setNodeRef}
-      {...attributes}
-      {...listeners}
-      onClick={() => onPreview()}
-      className={`group relative rounded-xl border p-2.5 transition select-none cursor-pointer touch-manipulation ${
-        isDragging ? 'opacity-40' : ''
-      } ${
+      role="button"
+      tabIndex={0}
+      aria-pressed={selected}
+      onClick={onToggleSelect}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onToggleSelect();
+        }
+      }}
+      className={`group relative rounded-xl border p-2.5 transition select-none cursor-pointer ${
         selected
           ? activeBorder
           : 'border-[#1e293b] bg-[#131b29] hover:border-[#334155] hover:bg-[#162032]'
       }`}
     >
-      <div className="flex items-start justify-between gap-2">
+      <div className="flex items-center justify-between gap-2.5">
+        {/* Left: Selection Check + Title & Description */}
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
+            <span
+              className={`h-4 w-4 rounded-md border flex items-center justify-center shrink-0 transition ${
+                selected
+                  ? 'bg-emerald-500 border-emerald-400 text-slate-950'
+                  : 'border-slate-600 bg-[#0b0f17]'
+              }`}
+            >
+              {selected && <Check className="h-3 w-3 stroke-[3]" />}
+            </span>
             <span className={`inline-block h-2 w-2 rounded-full shrink-0 ${dotClass}`} />
             <span className="text-sm font-medium text-slate-100 truncate">{titleZh}</span>
             {recommended && !selected && (
@@ -95,28 +109,25 @@ function DraggableBlockCard({
               </span>
             )}
           </div>
-          <div className="text-xs text-slate-400 truncate mt-0.5 pl-3.5">{desc}</div>
-          <div className="text-[11px] font-mono text-slate-500 truncate mt-0.5 pl-3.5 flex items-center gap-1">
-            <Volume2 className="h-3 w-3 opacity-60 shrink-0" />
-            <span className="truncate">{subtitleEn}</span>
+          <div className="text-xs text-slate-400 truncate mt-1 pl-6">{desc}</div>
+          <div className="text-[11px] font-mono text-slate-500 truncate mt-0.5 pl-6">
+            {subtitleEn}
           </div>
         </div>
 
+        {/* Right: Dedicated Audio Preview Button */}
         <button
           type="button"
-          aria-label={selected ? `移除 ${titleZh}` : `加入 ${titleZh}`}
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onToggleSelect();
-          }}
-          className={`h-7 w-7 rounded-lg flex items-center justify-center shrink-0 transition cursor-pointer ${
-            selected
-              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 hover:bg-emerald-500/30'
-              : 'bg-[#0b0f17] text-slate-300 border border-[#1e293b] hover:border-slate-500 hover:text-white'
+          onClick={handlePlayClick}
+          title={`試聽 ${titleZh}`}
+          className={`px-2.5 py-2 rounded-lg border text-xs font-medium flex items-center gap-1 shrink-0 transition cursor-pointer ${
+            justPlayed
+              ? playAccent
+              : 'bg-[#0b0f17] text-slate-300 border-[#243247] hover:border-slate-400 hover:text-white active:scale-95'
           }`}
         >
-          {selected ? <Check className="h-3.5 w-3.5" /> : <Plus className="h-3.5 w-3.5" />}
+          <Volume2 className="h-3.5 w-3.5 shrink-0" />
+          <span>試聽</span>
         </button>
       </div>
     </div>
@@ -203,7 +214,7 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
     { key: 'instruments', label: '樂器', dot: 'bg-amber-400' },
     { key: 'genres', label: '曲風', dot: 'bg-sky-400' },
     { key: 'moods', label: '氣氛', dot: 'bg-sky-400' },
-    { key: 'vocals', label: '人聲' },
+    { key: 'vocals', label: '人聲', dot: 'bg-emerald-400' },
     { key: 'rhythm', label: '節奏・空間', dot: 'bg-rose-400' },
   ];
 
@@ -264,18 +275,16 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
                 <div className="text-xs font-medium text-amber-300">● 樂器與音色（{searchResults.instruments.length}）</div>
                 <div className="grid grid-cols-1 gap-1.5">
                   {searchResults.instruments.map((inst) => (
-                    <DraggableBlockCard
+                    <SelectableBlockCard
                       key={inst.id}
-                      dragId={`inst-${inst.id}`}
-                      payload={{ kind: 'instrument', id: inst.id, label: inst.nameZh }}
                       dotColor="amber"
                       titleZh={inst.nameZh}
-                      subtitleEn={`${inst.nameEn} · 真實樂器音`}
+                      subtitleEn={inst.nameEn}
                       desc={inst.desc}
                       selected={selectedInstSet.has(inst.id)}
                       recommended={recommendedSet.has(inst.id)}
-                      onPreview={() => void playInstrumentPreview(inst)}
                       onToggleSelect={() => onToggleInstrument(inst.id)}
+                      onPreview={() => void playInstrumentPreview(inst)}
                     />
                   ))}
                 </div>
@@ -287,17 +296,15 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
                 <div className="text-xs font-medium text-sky-300">● 曲風旋律（{searchResults.genres.length}）</div>
                 <div className="grid grid-cols-1 gap-1.5">
                   {searchResults.genres.map((g) => (
-                    <DraggableBlockCard
+                    <SelectableBlockCard
                       key={g.id}
-                      dragId={`genre-${g.id}`}
-                      payload={{ kind: 'genre', id: g.id, label: g.nameZh }}
                       dotColor="sky"
                       titleZh={g.nameZh}
-                      subtitleEn={`${g.nameEn} · 電子音聽旋律`}
+                      subtitleEn={g.nameEn}
                       desc={g.desc}
                       selected={recipe.genreIds.includes(g.id)}
-                      onPreview={() => playCleanMelodyPreview(g.miniScore)}
                       onToggleSelect={() => onToggleGenre(g.id)}
+                      onPreview={() => playCleanMelodyPreview(g.miniScore)}
                     />
                   ))}
                 </div>
@@ -309,17 +316,35 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
                 <div className="text-xs font-medium text-sky-300">● 氣氛色彩（{searchResults.moods.length}）</div>
                 <div className="grid grid-cols-1 gap-1.5">
                   {searchResults.moods.map((m) => (
-                    <DraggableBlockCard
+                    <SelectableBlockCard
                       key={m.id}
-                      dragId={`mood-${m.id}`}
-                      payload={{ kind: 'mood', id: m.id, label: m.nameZh }}
                       dotColor="sky"
                       titleZh={m.nameZh}
-                      subtitleEn={`${m.nameEn} · 電子音聽氣氛`}
+                      subtitleEn={m.nameEn}
                       desc={m.desc}
                       selected={recipe.moodIds.includes(m.id)}
-                      onPreview={() => playCleanMelodyPreview(m.miniScore)}
                       onToggleSelect={() => onToggleMood(m.id)}
+                      onPreview={() => playCleanMelodyPreview(m.miniScore)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {searchResults.vocals.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-xs font-medium text-emerald-300">● 人聲設定（{searchResults.vocals.length}）</div>
+                <div className="grid grid-cols-1 gap-1.5">
+                  {searchResults.vocals.map((v) => (
+                    <SelectableBlockCard
+                      key={v.id}
+                      dotColor="slate"
+                      titleZh={v.nameZh}
+                      subtitleEn={v.nameEn}
+                      desc={v.desc}
+                      selected={!recipe.isInstrumental && recipe.vocalIds.includes(v.id)}
+                      onToggleSelect={() => onToggleVocal(v.id)}
+                      onPreview={() => playVocalPreview(v)}
                     />
                   ))}
                 </div>
@@ -331,17 +356,35 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
                 <div className="text-xs font-medium text-rose-300">● 節奏律動（{searchResults.grooves.length}）</div>
                 <div className="grid grid-cols-1 gap-1.5">
                   {searchResults.grooves.map((gr) => (
-                    <DraggableBlockCard
+                    <SelectableBlockCard
                       key={gr.id}
-                      dragId={`groove-${gr.id}`}
-                      payload={{ kind: 'groove', id: gr.id, label: gr.nameZh }}
                       dotColor="rose"
                       titleZh={gr.nameZh}
-                      subtitleEn={`${gr.nameEn} · 節拍器單音`}
+                      subtitleEn={gr.nameEn}
                       desc={gr.desc}
                       selected={recipe.grooveId === gr.id}
-                      onPreview={() => playMetronomePattern(gr.clicks, recipe.bpm)}
                       onToggleSelect={() => onSelectGroove(gr.id)}
+                      onPreview={() => playMetronomePattern(gr.clicks, recipe.bpm)}
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {searchResults.spaces.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-xs font-medium text-emerald-300">● 空間與環境音（{searchResults.spaces.length}）</div>
+                <div className="grid grid-cols-1 gap-1.5">
+                  {searchResults.spaces.map((s) => (
+                    <SelectableBlockCard
+                      key={s.id}
+                      dotColor="slate"
+                      titleZh={s.nameZh}
+                      subtitleEn={s.nameEn}
+                      desc={s.desc}
+                      selected={recipe.spaceIds.includes(s.id)}
+                      onToggleSelect={() => onToggleSpace(s.id)}
+                      onPreview={() => playSpaceOrSfxPreview(s)}
                     />
                   ))}
                 </div>
@@ -351,7 +394,9 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
             {searchResults.instruments.length === 0 &&
               searchResults.genres.length === 0 &&
               searchResults.moods.length === 0 &&
-              searchResults.grooves.length === 0 && (
+              searchResults.vocals.length === 0 &&
+              searchResults.grooves.length === 0 &&
+              searchResults.spaces.length === 0 && (
                 <div className="text-center py-10 text-xs text-slate-500">
                   找不到符合「{search}」的項目，試試搜「古風」、「爵士」、「微醺」或「大提琴」
                 </div>
@@ -363,7 +408,7 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
             {activeTab === 'instruments' && (
               <div className="space-y-2">
                 <div className="text-xs text-slate-400 px-0.5">
-                  點擊卡片試聽<span className="text-amber-300">真實樂器音</span>，點「＋」或拖拉至右側後可換音色貼紙
+                  點擊卡片直接加入／取消加入，按右側「<span className="text-amber-300">試聽</span>」播放真實樂器音
                 </div>
                 {INSTRUMENT_FAMILIES.map((family) => {
                   const items = INSTRUMENTS.filter((i) => i.family === family);
@@ -396,18 +441,16 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
                       {isOpen && (
                         <div className="p-2 pt-0.5 grid grid-cols-1 gap-1.5 border-t border-[#1e293b]/60">
                           {items.map((inst) => (
-                            <DraggableBlockCard
+                            <SelectableBlockCard
                               key={inst.id}
-                              dragId={`inst-${inst.id}`}
-                              payload={{ kind: 'instrument', id: inst.id, label: inst.nameZh }}
                               dotColor="amber"
                               titleZh={inst.nameZh}
                               subtitleEn={`${inst.nameEn} · ${inst.timbres.length} 種音色貼紙`}
                               desc={inst.desc}
                               selected={selectedInstSet.has(inst.id)}
                               recommended={recommendedSet.has(inst.id)}
-                              onPreview={() => void playInstrumentPreview(inst)}
                               onToggleSelect={() => onToggleInstrument(inst.id)}
+                              onPreview={() => void playInstrumentPreview(inst)}
                             />
                           ))}
                         </div>
@@ -422,24 +465,22 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
             {activeTab === 'genres' && (
               <div className="space-y-4">
                 <div className="text-xs text-slate-400 px-0.5">
-                  點擊卡片以<span className="text-sky-300">乾淨電子音</span>演示該曲風代表性旋律線條（建議選 1～2 個）
+                  點擊卡片加入／取消加入，按右側「<span className="text-sky-300">試聽</span>」聽該曲風旋律與和弦走向
                 </div>
                 {GENRE_GROUPS.map((grp) => (
                   <div key={grp} className="space-y-1.5">
                     <div className="text-xs font-semibold text-slate-400 px-1">{grp}</div>
                     <div className="grid grid-cols-1 gap-1.5">
                       {GENRES.filter((g) => g.group === grp).map((g) => (
-                        <DraggableBlockCard
+                        <SelectableBlockCard
                           key={g.id}
-                          dragId={`genre-${g.id}`}
-                          payload={{ kind: 'genre', id: g.id, label: g.nameZh }}
                           dotColor="sky"
                           titleZh={g.nameZh}
                           subtitleEn={`${g.nameEn} · 預設 ${g.defaultBpm} BPM`}
                           desc={g.desc}
                           selected={recipe.genreIds.includes(g.id)}
-                          onPreview={() => playCleanMelodyPreview(g.miniScore)}
                           onToggleSelect={() => onToggleGenre(g.id)}
+                          onPreview={() => playCleanMelodyPreview(g.miniScore)}
                         />
                       ))}
                     </div>
@@ -452,24 +493,22 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
             {activeTab === 'moods' && (
               <div className="space-y-4">
                 <div className="text-xs text-slate-400 px-0.5">
-                  點擊卡片以<span className="text-sky-300">乾淨電子音</span>演示該氣氛的音階情緒色彩
+                  點擊卡片加入／取消加入，按右側「<span className="text-sky-300">試聽</span>」聽該氣氛和聲色彩
                 </div>
                 {MOOD_GROUPS.map((grp) => (
                   <div key={grp} className="space-y-1.5">
                     <div className="text-xs font-semibold text-slate-400 px-1">{grp}</div>
                     <div className="grid grid-cols-1 gap-1.5">
                       {MOODS.filter((m) => m.group === grp).map((m) => (
-                        <DraggableBlockCard
+                        <SelectableBlockCard
                           key={m.id}
-                          dragId={`mood-${m.id}`}
-                          payload={{ kind: 'mood', id: m.id, label: m.nameZh }}
                           dotColor="sky"
                           titleZh={m.nameZh}
                           subtitleEn={m.nameEn}
                           desc={m.desc}
                           selected={recipe.moodIds.includes(m.id)}
-                          onPreview={() => playCleanMelodyPreview(m.miniScore)}
                           onToggleSelect={() => onToggleMood(m.id)}
+                          onPreview={() => playCleanMelodyPreview(m.miniScore)}
                         />
                       ))}
                     </div>
@@ -482,24 +521,22 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
             {activeTab === 'vocals' && (
               <div className="space-y-4">
                 <div className="text-xs text-slate-400 px-0.5">
-                  挑選歌手聲部、嗓音質地與唱腔（加入任一項將自動切換為「有人聲」模式）
+                  點擊卡片加入／取消加入，按右側「<span className="text-emerald-300">試聽</span>」聽音域與唱腔示意
                 </div>
                 {VOCAL_CATEGORIES.map((cat) => (
                   <div key={cat.key} className="space-y-1.5">
                     <div className="text-xs font-semibold text-slate-400 px-1">{cat.label}</div>
                     <div className="grid grid-cols-1 gap-1.5">
                       {VOCALS.filter((v) => v.category === cat.key).map((v) => (
-                        <DraggableBlockCard
+                        <SelectableBlockCard
                           key={v.id}
-                          dragId={`vocal-${v.id}`}
-                          payload={{ kind: 'vocal', id: v.id, label: v.nameZh }}
                           dotColor="slate"
                           titleZh={v.nameZh}
                           subtitleEn={v.nameEn}
                           desc={v.desc}
                           selected={!recipe.isInstrumental && recipe.vocalIds.includes(v.id)}
-                          onPreview={() => onToggleVocal(v.id)}
                           onToggleSelect={() => onToggleVocal(v.id)}
+                          onPreview={() => playVocalPreview(v)}
                         />
                       ))}
                     </div>
@@ -513,21 +550,19 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
               <div className="space-y-4">
                 <div className="space-y-1.5">
                   <div className="text-xs font-semibold text-rose-300 px-1">
-                    ● 節奏律動骨架（點擊以清脆節拍器單音演示）
+                    ● 節奏律動骨架（右側試聽以清脆節拍器單音演示）
                   </div>
                   <div className="grid grid-cols-1 gap-1.5">
                     {GROOVES.map((gr) => (
-                      <DraggableBlockCard
+                      <SelectableBlockCard
                         key={gr.id}
-                        dragId={`groove-${gr.id}`}
-                        payload={{ kind: 'groove', id: gr.id, label: gr.nameZh }}
                         dotColor="rose"
                         titleZh={gr.nameZh}
-                        subtitleEn={`${gr.nameEn} · 節拍器單音`}
+                        subtitleEn={gr.nameEn}
                         desc={gr.desc}
                         selected={recipe.grooveId === gr.id}
-                        onPreview={() => playMetronomePattern(gr.clicks, recipe.bpm)}
                         onToggleSelect={() => onSelectGroove(gr.id)}
+                        onPreview={() => playMetronomePattern(gr.clicks, recipe.bpm)}
                       />
                     ))}
                   </div>
@@ -535,43 +570,39 @@ export const MaterialLibrary: React.FC<MaterialLibraryProps> = ({
 
                 <div className="space-y-1.5">
                   <div className="text-xs font-semibold text-sky-300 px-1">
-                    ● 調性音階底色（點擊以電子音演示音階）
+                    ● 調性音階底色（右側試聽演示調式色彩）
                   </div>
                   <div className="grid grid-cols-1 gap-1.5">
                     {MUSICAL_KEYS.map((k) => (
-                      <DraggableBlockCard
+                      <SelectableBlockCard
                         key={k.id}
-                        dragId={`key-${k.id}`}
-                        payload={{ kind: 'key', id: k.id, label: k.nameZh }}
                         dotColor="sky"
                         titleZh={k.nameZh}
                         subtitleEn={k.nameEn}
                         desc={k.desc}
                         selected={recipe.keyId === k.id}
-                        onPreview={() => playCleanMelodyPreview(k.miniScore)}
                         onToggleSelect={() => onSelectKey(k.id)}
+                        onPreview={() => playCleanMelodyPreview(k.miniScore)}
                       />
                     ))}
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="text-xs font-semibold text-slate-400 px-1">
-                    混音空間殘響 ＆ 環境氛圍音效
+                  <div className="text-xs font-semibold text-emerald-300 px-1">
+                    ● 混音空間殘響 ＆ 環境氛圍音效（右側試聽空間與環境音）
                   </div>
                   <div className="grid grid-cols-1 gap-1.5">
                     {SPACE_AND_SFX.map((s) => (
-                      <DraggableBlockCard
+                      <SelectableBlockCard
                         key={s.id}
-                        dragId={`space-${s.id}`}
-                        payload={{ kind: 'space', id: s.id, label: s.nameZh }}
                         dotColor="slate"
                         titleZh={s.nameZh}
                         subtitleEn={s.nameEn}
                         desc={s.desc}
                         selected={recipe.spaceIds.includes(s.id)}
-                        onPreview={() => onToggleSpace(s.id)}
                         onToggleSelect={() => onToggleSpace(s.id)}
+                        onPreview={() => playSpaceOrSfxPreview(s)}
                       />
                     ))}
                   </div>
