@@ -21,7 +21,7 @@ interface SelectableBlockCardProps {
   selected: boolean;
   recommended?: boolean;
   onToggleSelect: () => void;
-  onPreview: () => void;
+  onPreview: () => void | Promise<void>;
 }
 
 function SelectableBlockCard({
@@ -65,9 +65,10 @@ function SelectableBlockCard({
 
   const handlePlayClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    onPreview();
     setJustPlayed(true);
-    window.setTimeout(() => setJustPlayed(false), 900);
+    void Promise.resolve(onPreview()).finally(() => {
+      window.setTimeout(() => setJustPlayed(false), 950);
+    });
   };
 
   return (

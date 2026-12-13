@@ -13,15 +13,11 @@ function createSimpleImpulse(ctx: AudioContext, seconds: number, decayPower: num
   return buf;
 }
 
-/**
- * 混音空間濾鏡 ＆ 環境氛圍音效試聽器：
- * 讓「空間殘響／磁帶音質」與「雨聲／海浪／黑膠炒豆／營火」的試聽按鈕也能一聽就懂效果差異。
- */
-export function playSpaceOrSfxPreview(item: SpaceAndSfxItem): void {
-  const session = previewCoordinator.beginSession();
+export async function playSpaceOrSfxPreview(item: SpaceAndSfxItem): Promise<void> {
+  const session = await previewCoordinator.beginSessionAsync();
   if (!session) return;
   const { ctx, bus } = session;
-  const now = ctx.currentTime + 0.02;
+  const now = ctx.currentTime + 0.025;
 
   if (item.kind === 'ambience') {
     const dur = 2.4;
@@ -30,35 +26,31 @@ export function playSpaceOrSfxPreview(item: SpaceAndSfxItem): void {
     const data = buf.getChannelData(0);
 
     if (item.id === 'sfx_vinyl') {
-      // Warm surface hiss + random vinyl crackle pops
       for (let i = 0; i < len; i++) {
-        const hiss = (Math.random() * 2 - 1) * 0.06;
-        const pop = Math.random() < 0.0022 ? (Math.random() * 2 - 1) * 0.85 : 0;
+        const hiss = (Math.random() * 2 - 1) * 0.08;
+        const pop = Math.random() < 0.0024 ? (Math.random() * 2 - 1) * 0.95 : 0;
         data[i] = hiss + pop;
       }
     } else if (item.id === 'sfx_campfire') {
-      // Warm fire rumble + sharp wood crackle snaps + soft night cricket chirp
       for (let i = 0; i < len; i++) {
-        const rumble = (Math.random() * 2 - 1) * 0.08;
-        const snap = Math.random() < 0.0018 ? (Math.random() * 2 - 1) * 0.95 : 0;
+        const rumble = (Math.random() * 2 - 1) * 0.1;
+        const snap = Math.random() < 0.002 ? (Math.random() * 2 - 1) * 0.98 : 0;
         const t = i / ctx.sampleRate;
         const cricket =
           (t > 0.4 && t < 0.85) || (t > 1.3 && t < 1.75)
-            ? Math.sin(2 * Math.PI * 4200 * t) * (Math.sin(2 * Math.PI * 28 * t) > 0 ? 0.04 : 0)
+            ? Math.sin(2 * Math.PI * 4200 * t) * (Math.sin(2 * Math.PI * 28 * t) > 0 ? 0.055 : 0)
             : 0;
         data[i] = rumble + snap + cricket;
       }
     } else {
-      // Pink-ish noise base for rain, ocean waves, cafe room murmur
       let b0 = 0, b1 = 0, b2 = 0;
       for (let i = 0; i < len; i++) {
         const white = Math.random() * 2 - 1;
         b0 = 0.997 * b0 + white * 0.029;
         b1 = 0.985 * b1 + white * 0.032;
         b2 = 0.950 * b2 + white * 0.048;
-        let sample = (b0 + b1 + b2 + white * 0.018) * 1.4;
+        let sample = (b0 + b1 + b2 + white * 0.018) * 1.6;
         if (item.id === 'sfx_ocean') {
-          // Slow wave swell envelope
           const waveEnv = 0.25 + 0.75 * Math.pow(Math.sin((Math.PI * i) / len), 1.6);
           sample *= waveEnv;
         }
@@ -76,10 +68,10 @@ export function playSpaceOrSfxPreview(item: SpaceAndSfxItem): void {
       filter.Q.value = 0.5;
     } else if (item.id === 'sfx_ocean') {
       filter.type = 'lowpass';
-      filter.frequency.value = 750;
+      filter.frequency.value = 800;
     } else if (item.id === 'sfx_cafe') {
       filter.type = 'bandpass';
-      filter.frequency.value = 650;
+      filter.frequency.value = 700;
       filter.Q.value = 0.7;
     } else {
       filter.type = 'lowpass';
@@ -88,8 +80,8 @@ export function playSpaceOrSfxPreview(item: SpaceAndSfxItem): void {
 
     const env = ctx.createGain();
     env.gain.setValueAtTime(0.001, now);
-    env.gain.linearRampToValueAtTime(0.45, now + 0.15);
-    env.gain.setValueAtTime(0.42, now + dur - 0.35);
+    env.gain.linearRampToValueAtTime(0.6, now + 0.15);
+    env.gain.setValueAtTime(0.55, now + dur - 0.35);
     env.gain.exponentialRampToValueAtTime(0.001, now + dur);
 
     src.connect(filter);
@@ -99,7 +91,6 @@ export function playSpaceOrSfxPreview(item: SpaceAndSfxItem): void {
     return;
   }
 
-  // Production / Space Reverb comparison using an identical reference chord
   const notes = [60, 64, 67, 71];
   let destination: AudioNode = bus;
 
@@ -111,8 +102,8 @@ export function playSpaceOrSfxPreview(item: SpaceAndSfxItem): void {
     const seconds = item.id === 'cathedral_reverb' ? 3.2 : item.id === 'live_garage' ? 1.1 : 1.6;
     conv.buffer = createSimpleImpulse(ctx, seconds, item.id === 'cathedral_reverb' ? 1.7 : 2.8);
 
-    dry.gain.value = item.id === 'cathedral_reverb' ? 0.35 : 0.75;
-    wet.gain.value = item.id === 'cathedral_reverb' ? 0.85 : 0.38;
+    dry.gain.value = item.id === 'cathedral_reverb' ? 0.38 : 0.78;
+    wet.gain.value = item.id === 'cathedral_reverb' ? 0.9 : 0.42;
 
     split.connect(dry);
     dry.connect(bus);
@@ -146,16 +137,16 @@ export function playSpaceOrSfxPreview(item: SpaceAndSfxItem): void {
     filter.type = 'lowpass';
     filter.frequency.value =
       item.id === 'lofi_cassette'
-        ? 1050
+        ? 1100
         : item.id === 'analog_tape'
-        ? 1650
+        ? 1700
         : item.id === 'dry_close_mic'
-        ? 2600
-        : 3800;
+        ? 2700
+        : 3900;
 
-    const dur = item.id === 'dry_close_mic' ? 0.65 : 1.35;
+    const dur = item.id === 'dry_close_mic' ? 0.7 : 1.4;
     env.gain.setValueAtTime(0.0001, t);
-    env.gain.linearRampToValueAtTime(0.11, t + 0.015);
+    env.gain.linearRampToValueAtTime(0.18, t + 0.015);
     env.gain.exponentialRampToValueAtTime(0.0006, t + dur);
 
     osc.connect(filter);
@@ -166,15 +157,11 @@ export function playSpaceOrSfxPreview(item: SpaceAndSfxItem): void {
   });
 }
 
-/**
- * 人聲聲部、質地與唱腔試聽器：
- * 利用共振峰（Vocal Formant Filter）模擬不同音域（女高音／女中音／男高音／男中音／合唱團）與唱腔動態。
- */
-export function playVocalPreview(vocal: VocalOption): void {
-  const session = previewCoordinator.beginSession();
+export async function playVocalPreview(vocal: VocalOption): Promise<void> {
+  const session = await previewCoordinator.beginSessionAsync();
   if (!session) return;
   const { ctx, bus } = session;
-  const now = ctx.currentTime + 0.02;
+  const now = ctx.currentTime + 0.025;
 
   const triggerFormantVoice = (
     midi: number,
@@ -187,7 +174,6 @@ export function playVocalPreview(vocal: VocalOption): void {
     osc.type = 'sawtooth';
     osc.frequency.setValueAtTime(freq, start);
 
-    // Vibrato
     const vib = ctx.createOscillator();
     const vibGain = ctx.createGain();
     vib.frequency.value = vocal.id === 'operatic' ? 6.2 : 5.2;
@@ -195,19 +181,18 @@ export function playVocalPreview(vocal: VocalOption): void {
     vib.connect(vibGain);
     vibGain.connect(osc.frequency);
 
-    // "Ah" vowel formants (~750 Hz & ~1200 Hz)
     const f1 = ctx.createBiquadFilter();
     f1.type = 'bandpass';
     f1.frequency.value = 760;
-    f1.Q.value = 3.2;
+    f1.Q.value = 3.0;
 
     const f2 = ctx.createBiquadFilter();
     f2.type = 'bandpass';
     f2.frequency.value = 1240;
-    f2.Q.value = 3.5;
+    f2.Q.value = 3.2;
 
     const env = ctx.createGain();
-    const level = opts.gain ?? 0.22;
+    const level = opts.gain ?? 0.34;
     env.gain.setValueAtTime(0.0001, start);
     env.gain.linearRampToValueAtTime(level, start + Math.min(0.08, dur * 0.35));
     env.gain.setValueAtTime(level * 0.85, start + dur * 0.72);
@@ -223,7 +208,7 @@ export function playVocalPreview(vocal: VocalOption): void {
       const len = Math.floor(ctx.sampleRate * dur);
       const nBuf = ctx.createBuffer(1, len, ctx.sampleRate);
       const ch = nBuf.getChannelData(0);
-      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.14;
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.2;
       const nSrc = ctx.createBufferSource();
       nSrc.buffer = nBuf;
       const nFlt = ctx.createBiquadFilter();
@@ -240,7 +225,7 @@ export function playVocalPreview(vocal: VocalOption): void {
       subOsc.frequency.setValueAtTime(freq * 0.5, start);
       subOsc.detune.value = 18;
       const rGain = ctx.createGain();
-      rGain.gain.value = 0.25;
+      rGain.gain.value = 0.28;
       subOsc.connect(rGain);
       rGain.connect(f1);
       subOsc.start(start);
@@ -267,28 +252,28 @@ export function playVocalPreview(vocal: VocalOption): void {
       break;
     case 'male_tenor':
     case 'belted_power':
-      [60, 64, 67].forEach((m, i) => triggerFormantVoice(m, now + i * 0.36, 0.42, { vibratoDepth: 0.014, gain: 0.26 }));
+      [60, 64, 67].forEach((m, i) => triggerFormantVoice(m, now + i * 0.36, 0.42, { vibratoDepth: 0.014, gain: 0.38 }));
       break;
     case 'male_baritone':
       [50, 53, 57].forEach((m, i) => triggerFormantVoice(m, now + i * 0.4, 0.44, { vibratoDepth: 0.009 }));
       break;
     case 'duet_vocal':
-      triggerFormantVoice(55, now, 0.55, { gain: 0.18 });
-      triggerFormantVoice(67, now + 0.45, 0.55, { gain: 0.18 });
-      triggerFormantVoice(59, now + 0.95, 0.7, { gain: 0.16 });
-      triggerFormantVoice(71, now + 0.95, 0.7, { gain: 0.16 });
+      triggerFormantVoice(55, now, 0.55, { gain: 0.28 });
+      triggerFormantVoice(67, now + 0.45, 0.55, { gain: 0.28 });
+      triggerFormantVoice(59, now + 0.95, 0.7, { gain: 0.24 });
+      triggerFormantVoice(71, now + 0.95, 0.7, { gain: 0.24 });
       break;
     case 'epic_choir':
     case 'gospel_choir':
     case 'stacked_harmonies':
       [48, 55, 60, 64, 67].forEach((m) =>
-        triggerFormantVoice(m, now, 1.35, { vibratoDepth: 0.012, gain: 0.1 })
+        triggerFormantVoice(m, now, 1.35, { vibratoDepth: 0.012, gain: 0.16 })
       );
       break;
     case 'breathy_airy':
     case 'whispered':
       [67, 65, 64].forEach((m, i) =>
-        triggerFormantVoice(m, now + i * 0.38, 0.36, { breathy: true, vibratoDepth: 0.004, gain: 0.16 })
+        triggerFormantVoice(m, now + i * 0.38, 0.36, { breathy: true, vibratoDepth: 0.004, gain: 0.26 })
       );
       break;
     case 'raspy_husky':
@@ -298,12 +283,12 @@ export function playVocalPreview(vocal: VocalOption): void {
       break;
     case 'operatic':
       [69, 74, 77].forEach((m, i) =>
-        triggerFormantVoice(m, now + i * 0.42, 0.48, { vibratoDepth: 0.024, gain: 0.25 })
+        triggerFormantVoice(m, now + i * 0.42, 0.48, { vibratoDepth: 0.024, gain: 0.38 })
       );
       break;
     case 'falsetto':
       triggerFormantVoice(62, now, 0.38, { vibratoDepth: 0.006 });
-      triggerFormantVoice(74, now + 0.4, 0.65, { breathy: true, vibratoDepth: 0.01, gain: 0.17 });
+      triggerFormantVoice(74, now + 0.4, 0.65, { breathy: true, vibratoDepth: 0.01, gain: 0.26 });
       break;
     case 'vocal_chops':
       [72, 79, 76, 84, 81].forEach((m, i) =>

@@ -23,7 +23,7 @@ interface ActiveChipProps {
   label: string;
   colorClass: string;
   onRemove: () => void;
-  onPreview: () => void;
+  onPreview: () => void | Promise<void>;
 }
 
 function ActiveRecipeChip({ label, colorClass, onRemove, onPreview }: ActiveChipProps) {

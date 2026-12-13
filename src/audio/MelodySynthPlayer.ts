@@ -40,7 +40,7 @@ function createSpaceStage(
     const conv = ctx.createConvolver();
     conv.buffer = getSpaceImpulse(ctx);
 
-    dry.gain.value = Math.max(0.45, 1 - reverbAmount * 0.35);
+    dry.gain.value = Math.max(0.5, 1 - reverbAmount * 0.32);
     wet.gain.value = reverbAmount * 0.72;
 
     input.connect(dry);
@@ -99,7 +99,7 @@ function scheduleLeadNote(
       osc1.type = 'sine';
       osc2.type = 'triangle';
       osc2.frequency.setValueAtTime(freq * 2, startSec);
-      mix2.gain.value = 0.25;
+      mix2.gain.value = 0.3;
       filter.frequency.setValueAtTime(5200, startSec);
       break;
     case 'square_8bit':
@@ -111,23 +111,23 @@ function scheduleLeadNote(
     case 'soft_flute_synth':
       osc1.type = 'sine';
       osc2.type = 'triangle';
-      mix2.gain.value = 0.2;
-      filter.frequency.setValueAtTime(1900, startSec);
+      mix2.gain.value = 0.25;
+      filter.frequency.setValueAtTime(2100, startSec);
       break;
     case 'dark_tension':
       osc1.type = 'sawtooth';
       osc2.type = 'sawtooth';
       osc2.detune.value = 14;
-      mix2.gain.value = 0.4;
-      filter.frequency.setValueAtTime(1450, startSec);
+      mix2.gain.value = 0.42;
+      filter.frequency.setValueAtTime(1550, startSec);
       break;
     case 'warm_lead':
     default:
       osc1.type = 'triangle';
       osc2.type = 'sine';
       osc2.detune.value = 4;
-      mix2.gain.value = 0.5;
-      filter.frequency.setValueAtTime(2900, startSec);
+      mix2.gain.value = 0.55;
+      filter.frequency.setValueAtTime(3100, startSec);
       break;
   }
 
@@ -157,13 +157,13 @@ function scheduleLeadNote(
     vib.stop(startSec + durSec + 0.08);
   }
 
-  const attack = tone === 'soft_flute_synth' ? 0.035 : 0.012;
-  const peak = tone === 'square_8bit' ? 0.11 : 0.19;
+  const attack = tone === 'soft_flute_synth' ? 0.032 : 0.012;
+  const peak = tone === 'square_8bit' ? 0.18 : 0.28;
 
   env.gain.setValueAtTime(0.0001, startSec);
   env.gain.linearRampToValueAtTime(peak, startSec + Math.min(attack, durSec * 0.4));
-  env.gain.exponentialRampToValueAtTime(peak * 0.48, startSec + durSec * 0.8);
-  env.gain.exponentialRampToValueAtTime(0.0005, startSec + durSec + 0.045);
+  env.gain.exponentialRampToValueAtTime(peak * 0.5, startSec + durSec * 0.8);
+  env.gain.exponentialRampToValueAtTime(0.0005, startSec + durSec + 0.05);
 
   osc1.connect(filter);
   osc2.connect(mix2);
@@ -173,8 +173,8 @@ function scheduleLeadNote(
 
   osc1.start(startSec);
   osc2.start(startSec);
-  osc1.stop(startSec + durSec + 0.06);
-  osc2.stop(startSec + durSec + 0.06);
+  osc1.stop(startSec + durSec + 0.07);
+  osc2.stop(startSec + durSec + 0.07);
 }
 
 function scheduleChordEvent(
@@ -185,7 +185,7 @@ function scheduleChordEvent(
   durSec: number
 ): void {
   const art = chord.articulation ?? 'pad';
-  const perNoteGain = Math.min(0.055, 0.17 / Math.max(1, chord.midis.length));
+  const perNoteGain = Math.min(0.08, 0.24 / Math.max(1, chord.midis.length));
 
   chord.midis.forEach((midi, idx) => {
     const freq = midiToFreq(midi);
@@ -205,7 +205,7 @@ function scheduleChordEvent(
 
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(
-      art === 'staccato' ? 1900 : art === 'comp' ? 1650 : 1250,
+      art === 'staccato' ? 2000 : art === 'comp' ? 1750 : 1350,
       t
     );
 
@@ -214,21 +214,22 @@ function scheduleChordEvent(
       env.gain.linearRampToValueAtTime(perNoteGain * 1.15, t + durSec * 0.55);
       env.gain.exponentialRampToValueAtTime(0.0005, t + durSec + 0.2);
     } else if (art === 'staccato') {
-      const shortDur = Math.min(durSec, 0.18);
+      const shortDur = Math.min(durSec, 0.2);
       env.gain.setValueAtTime(0.0001, t);
       env.gain.linearRampToValueAtTime(perNoteGain * 1.25, t + 0.008);
       env.gain.exponentialRampToValueAtTime(0.0005, t + shortDur + 0.04);
     } else if (art === 'comp') {
       env.gain.setValueAtTime(0.0001, t);
       env.gain.linearRampToValueAtTime(perNoteGain * 1.15, t + 0.012);
-      env.gain.exponentialRampToValueAtTime(perNoteGain * 0.3, t + durSec * 0.65);
+      env.gain.exponentialRampToValueAtTime(perNoteGain * 0.32, t + durSec * 0.65);
       env.gain.exponentialRampToValueAtTime(0.0005, t + durSec + 0.06);
     } else {
-      // smooth pad
+      const sustainPoint = Math.max(0.15, durSec * 0.78);
+      const releaseEnd = Math.max(sustainPoint + 0.08, durSec + 0.16);
       env.gain.setValueAtTime(0.0001, t);
-      env.gain.linearRampToValueAtTime(perNoteGain, t + Math.min(0.14, durSec * 0.3));
-      env.gain.setValueAtTime(perNoteGain * 0.85, t + Math.max(0.15, durSec * 0.78));
-      env.gain.exponentialRampToValueAtTime(0.0005, t + durSec + 0.16);
+      env.gain.linearRampToValueAtTime(perNoteGain, t + Math.min(0.13, durSec * 0.3));
+      env.gain.setValueAtTime(perNoteGain * 0.85, t + sustainPoint);
+      env.gain.exponentialRampToValueAtTime(0.0005, t + releaseEnd);
     }
 
     osc.connect(filter);
@@ -238,7 +239,7 @@ function scheduleChordEvent(
 
     osc.start(t);
     oscWarm.start(t);
-    const stopTime = t + durSec + 0.24;
+    const stopTime = t + durSec + 0.28;
     osc.stop(stopTime);
     oscWarm.stop(stopTime);
   });
@@ -262,11 +263,11 @@ function scheduleBassNote(
 
   filter.type = 'lowpass';
   filter.frequency.setValueAtTime(
-    style === 'gritty' ? 1100 : style === 'punch' ? 750 : 480,
+    style === 'gritty' ? 1200 : style === 'punch' ? 850 : 520,
     startSec
   );
 
-  const peak = style === 'sub' ? 0.2 : 0.14;
+  const peak = style === 'sub' ? 0.28 : 0.22;
   env.gain.setValueAtTime(0.0001, startSec);
   env.gain.linearRampToValueAtTime(peak, startSec + 0.01);
   env.gain.exponentialRampToValueAtTime(peak * 0.45, startSec + durSec * 0.7);
@@ -280,18 +281,13 @@ function scheduleBassNote(
   osc.stop(startSec + durSec + 0.07);
 }
 
-/**
- * 曲風旋律 ＆ 氣氛調性專用多聲部電子音演示器：
- * 以清晰電子主旋律搭配標誌性和弦走向與低音律動（約 3～4 秒），
- * 既不混淆真實樂器音色，又能讓耳朵一秒聽懂每個曲風與氣氛所傳達的音樂意義！
- */
-export function playCleanMelodyPreview(score: MiniScore): void {
-  const session = previewCoordinator.beginSession();
+export async function playCleanMelodyPreview(score: MiniScore): Promise<void> {
+  const session = await previewCoordinator.beginSessionAsync();
   if (!session) return;
 
   const { ctx, bus } = session;
   const secPerBeat = 60 / Math.max(48, Math.min(200, score.bpm));
-  const t0 = ctx.currentTime + 0.025;
+  const t0 = ctx.currentTime + 0.03;
 
   const spaceInput = createSpaceStage(
     ctx,
@@ -318,7 +314,7 @@ export function playCleanMelodyPreview(score: MiniScore): void {
     for (const b of score.bass) {
       scheduleBassNote(
         ctx,
-        bus, // keep low-end clean & tight
+        bus,
         b,
         t0 + b.beat * secPerBeat,
         Math.max(0.07, b.dur * secPerBeat)
